@@ -348,14 +348,7 @@ export const Alertes: React.FC = () => {
       </div>
 
       {/* ─── 2. QUATRE PETITES CARTES STATISTIQUES ───────────────────────────── */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-          gap: '0.75rem',
-          width: '100%',
-        }}
-      >
+      <div className="alertes-kpi-grid">
         {/* KPI 1: Alertes Actives */}
         <div
           style={{
@@ -510,17 +503,9 @@ export const Alertes: React.FC = () => {
       </div>
 
       {/* ─── 3. ZONE PRINCIPALE EN DEUX COLONNES ───────────────────────────── */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'minmax(0, 1.45fr) minmax(360px, 1fr)',
-          gap: '0.85rem',
-          alignItems: 'start',
-          width: '100%',
-        }}
-      >
+      <div className="alertes-main-grid">
         {/* COLONNE GAUCHE : LISTE DES ALERTES ACTIVES */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', minWidth: 0 }}>
           <div
             style={{
               background: '#FFFCFD',
@@ -554,7 +539,7 @@ export const Alertes: React.FC = () => {
                 </div>
 
                 {/* Search Bar */}
-                <div style={{ position: 'relative', width: '210px' }}>
+                <div className="alertes-search-box">
                   <Search size={13} color="#8A92A6" style={{ position: 'absolute', left: '0.65rem', top: '50%', transform: 'translateY(-50%)' }} />
                   <input
                     type="text"
@@ -690,8 +675,8 @@ export const Alertes: React.FC = () => {
                         transition: 'transform 0.15s ease, box-shadow 0.15s ease',
                       }}
                     >
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', flexWrap: 'wrap' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', minWidth: 0, flex: '1 1 200px' }}>
                           <img
                             src={getProductImage(item.nom)}
                             alt={item.nom}
@@ -773,6 +758,7 @@ export const Alertes: React.FC = () => {
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'space-between',
+                          flexWrap: 'wrap',
                           gap: '0.5rem',
                         }}
                       >
@@ -793,17 +779,19 @@ export const Alertes: React.FC = () => {
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'space-between',
+                          flexWrap: 'wrap',
+                          gap: '0.5rem',
                           paddingTop: '0.35rem',
                           borderTop: '1px solid #FAF0F4',
                         }}
                       >
-                        <div style={{ fontSize: '0.7rem', color: '#8A92A6', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                        <div style={{ fontSize: '0.7rem', color: '#8A92A6', display: 'flex', alignItems: 'center', gap: '0.35rem', flexWrap: 'wrap' }}>
                           <span>Détectée le {item.dateDetection}</span>
                           <span>•</span>
                           <span style={{ color: '#C96C8E', fontWeight: 600 }}>{item.channels.join(' / ')}</span>
                         </div>
 
-                        <div style={{ display: 'flex', gap: '0.4rem' }}>
+                        <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
                           <button
                             type="button"
                             onClick={() => navigate('/produits')}
@@ -877,7 +865,7 @@ export const Alertes: React.FC = () => {
         </div>
 
         {/* COLONNE DROITE : FORMULAIRE DE CONFIGURATION DES ALERTES & POLITIQUE */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', minWidth: 0 }}>
           {/* Form Card */}
           <div
             ref={configSectionRef}
@@ -942,7 +930,7 @@ export const Alertes: React.FC = () => {
                 <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: '#202747', marginBottom: '0.3rem' }}>
                   TYPE DE DÉTECTION AUTOMATIQUE *
                 </label>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
+                <div className="alertes-type-grid">
                   <div
                     onClick={() => setTypeAlerte('STOCK_MIN')}
                     style={{
@@ -1165,7 +1153,7 @@ export const Alertes: React.FC = () => {
         </div>
 
         <div style={{ overflowX: 'auto', width: '100%' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.78rem' }}>
+          <table style={{ width: '100%', minWidth: '640px', borderCollapse: 'collapse', fontSize: '0.78rem' }}>
             <thead>
               <tr style={{ borderBottom: '1.5px solid #F1E5EC', textAlign: 'left', color: '#8A92A6' }}>
                 <th style={{ padding: '0.5rem 0.65rem', fontWeight: 700 }}>DATE & HEURE</th>

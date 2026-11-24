@@ -331,26 +331,22 @@ const AdminDashboard: React.FC<{
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
       {/* 2-COLUMN MASTER LAYOUT MATCHING MOCKUP */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 340px', gap: '1.25rem', alignItems: 'start' }}>
+      <div className="dash-master-grid">
         {/* ── LEFT / MAIN COLUMN ────────────────────────────────────────── */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem', minWidth: 0 }}>
           {/* 1. HERO WELCOME CARD */}
           <div
-            className="glass-card"
+            className="glass-card dash-hero-card"
             style={{
               background: '#ffffff',
               borderRadius: '20px',
               border: '1px solid #edf0f7',
               padding: '0',
               overflow: 'hidden',
-              display: 'flex',
-              alignItems: 'stretch',
-              justifyContent: 'space-between',
-              minHeight: '160px',
               boxShadow: '0 4px 20px -2px rgba(15, 23, 42, 0.03)',
             }}
           >
-            <div style={{ padding: '1.6rem 2rem', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+            <div style={{ padding: '1.35rem 1.65rem', flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#e11d48', fontWeight: 700, fontSize: '0.9rem', marginBottom: '0.35rem' }}>
                 <span>👋</span>
                 <span>Bonjour Aminata,</span>
@@ -406,7 +402,7 @@ const AdminDashboard: React.FC<{
             </div>
 
             {/* Warehouse Manager photo strictly matching mockup */}
-            <div style={{ width: '275px', height: '100%', minHeight: '160px', flexShrink: 0, overflow: 'hidden' }}>
+            <div className="dash-hero-photo">
               <img
                 src="/assets/hero_manager.jpg"
                 alt="Gestionnaire d'entrepôt"
@@ -416,7 +412,7 @@ const AdminDashboard: React.FC<{
           </div>
 
           {/* 2. 4 KPI STAT CARDS */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '1rem' }}>
+          <div className="dash-kpi-grid">
             {/* Card 1: Produits */}
             <div
               className="glass-card"
@@ -599,7 +595,7 @@ const AdminDashboard: React.FC<{
           </div>
 
           {/* 3. ROW OF 2 CHARTS */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1.35fr 1fr', gap: '1rem' }}>
+          <div className="dash-charts-grid">
             {/* Chart 1: Évolution du CA */}
             <div
               className="glass-card"
@@ -715,9 +711,9 @@ const AdminDashboard: React.FC<{
                 </h3>
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '1rem', flexWrap: 'wrap' }}>
                 {/* Donut chart */}
-                <div style={{ width: 140, height: 170, position: 'relative' }}>
+                <div style={{ width: 140, height: 155, position: 'relative', flexShrink: 0 }}>
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
                       <Pie
@@ -756,7 +752,7 @@ const AdminDashboard: React.FC<{
                 </div>
 
                 {/* Legend list */}
-                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+                <div style={{ flex: '1 1 130px', minWidth: '130px', display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
                   {categoryData.map((cat, i) => (
                     <div key={i} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.75rem' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
@@ -772,7 +768,7 @@ const AdminDashboard: React.FC<{
           </div>
 
           {/* 4. ROW OF TOP 5 & LOW STOCK */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+          <div className="dash-bottom-grid">
             {/* Top 5 Products */}
             <div
               className="glass-card"
@@ -903,6 +899,7 @@ const AdminDashboard: React.FC<{
                 </button>
               </div>
 
+              <div style={{ overflowX: 'auto', width: '100%' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.75rem' }}>
                 <thead>
                   <tr style={{ color: '#94a3b8', borderBottom: '1px solid #f1f5f9', textAlign: 'left' }}>
@@ -959,12 +956,13 @@ const AdminDashboard: React.FC<{
                   ))}
                 </tbody>
               </table>
+              </div>
             </div>
           </div>
         </div>
 
         {/* ── RIGHT SIDEBAR PANEL ────────────────────────────────────────── */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+        <div className="dash-right-panel">
           {/* Card 1: Alertes en cours */}
           <div
             className="glass-card"

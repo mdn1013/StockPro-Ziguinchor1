@@ -53,6 +53,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar }) => {
       className="navbar"
       style={{
         height: '62px',
+        width: '100%',
+        maxWidth: '100%',
+        boxSizing: 'border-box',
         background: '#FFFCFD',
         borderBottom: '1px solid #F1E5EC',
         padding: '0 1.25rem',
@@ -64,27 +67,27 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar }) => {
         zIndex: 50,
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', flex: 1, maxWidth: '680px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flex: 1, minWidth: 0, maxWidth: '640px' }}>
         <button
           type="button"
           className="mobile-menu-toggle"
           onClick={onToggleSidebar}
           aria-label="Ouvrir le menu"
           style={{
-            background: 'none',
-            border: 'none',
+            background: '#FDF2F6',
+            border: '1px solid #F1E5EC',
+            borderRadius: '8px',
             color: '#202747',
             cursor: 'pointer',
             padding: '0.35rem',
-            display: 'flex',
-            alignItems: 'center',
+            flexShrink: 0,
           }}
         >
-          <Menu size={20} />
+          <Menu size={19} />
         </button>
 
         {/* Search bar matching mockup */}
-        <div style={{ position: 'relative', width: '100%' }}>
+        <div style={{ position: 'relative', flex: 1, minWidth: 0 }}>
           <span
             style={{
               position: 'absolute',
@@ -100,10 +103,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar }) => {
           </span>
           <input
             type="text"
+            size={1}
             className="input-field"
             placeholder="Rechercher un produit, un lot, un bon de commande..."
             style={{
               width: '100%',
+              minWidth: 0,
               height: '38px',
               paddingLeft: '2.4rem',
               paddingRight: '1rem',
@@ -136,7 +141,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar }) => {
       </div>
 
       {/* Right side controls matching mockup */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', flexShrink: 0, marginLeft: '0.5rem' }}>
         {/* Notifications Bell */}
         <button
           type="button"
@@ -232,11 +237,11 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar }) => {
                 flexShrink: 0,
               }}
             />
-            <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.15 }}>
-              <span style={{ fontSize: '0.8rem', fontWeight: 800, color: '#202747' }}>
+            <div className="navbar-user-info" style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.15 }}>
+              <span style={{ fontSize: '0.8rem', fontWeight: 800, color: '#202747', whiteSpace: 'nowrap' }}>
                 {user ? `${user.prenom || ''} ${user.nom}`.trim() || 'Aminata Diallo' : 'Aminata Diallo'}
               </span>
-              <span style={{ fontSize: '0.66rem', color: '#8A92A6', fontWeight: 600 }}>
+              <span style={{ fontSize: '0.66rem', color: '#8A92A6', fontWeight: 600, whiteSpace: 'nowrap' }}>
                 {user?.role === 'ADMIN'
                   ? 'Administrateur'
                   : user?.role === 'GESTIONNAIRE'

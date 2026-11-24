@@ -17,6 +17,7 @@ import {
   MessageSquareWarning,
   Settings,
   MapPin,
+  X,
 } from 'lucide-react';
 import { useAlerts } from '../hooks/useAlerts';
 
@@ -55,71 +56,76 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
     <>
       {isOpen && <div className="mobile-overlay" onClick={onClose} />}
 
-      <aside
-        className={`sidebar ${isOpen ? 'open' : ''}`}
-        style={{
-          width: '235px',
-          flexShrink: 0,
-          background: '#FFFCFD',
-          borderRight: '1px solid #F1E5EC',
-          display: 'flex',
-          flexDirection: 'column',
-          height: '100vh',
-          position: 'sticky',
-          top: 0,
-          zIndex: 100,
-        }}
-      >
+      <aside className={`sidebar ${isOpen ? 'open' : ''}`}>
         {/* Brand Header */}
         <div
           className="sidebar-logo"
           style={{
-            padding: '1.25rem 1.15rem 0.85rem 1.15rem',
+            padding: '0.85rem 1rem 0.65rem 1rem',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'flex-start',
             gap: 0,
             borderBottom: '1px solid #FAF0F4',
+            background: '#FFFCFD',
+            flexShrink: 0,
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-            <img
-              src="/assets/logo_icon.jpg"
-              alt="StockPro Logo"
-              style={{ width: '28px', height: '32px', objectFit: 'contain' }}
-            />
-            <div>
-              <div
-                style={{
-                  fontSize: '1.2rem',
-                  fontWeight: 800,
-                  letterSpacing: '-0.025em',
-                  color: '#202747',
-                  lineHeight: 1.1,
-                }}
-              >
-                StockPro
-              </div>
-              <div
-                style={{
-                  fontSize: '0.85rem',
-                  fontWeight: 700,
-                  color: '#C96C8E',
-                  lineHeight: 1,
-                  marginTop: '1px',
-                }}
-              >
-                Ziguinchor
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+              <img
+                src="/assets/logo_icon.jpg"
+                alt="StockPro Logo"
+                style={{ width: '26px', height: '30px', objectFit: 'contain', flexShrink: 0 }}
+              />
+              <div>
+                <div
+                  style={{
+                    fontSize: '1.12rem',
+                    fontWeight: 800,
+                    letterSpacing: '-0.025em',
+                    color: '#202747',
+                    lineHeight: 1.08,
+                  }}
+                >
+                  StockPro
+                </div>
+                <div
+                  style={{
+                    fontSize: '0.78rem',
+                    fontWeight: 700,
+                    color: '#C96C8E',
+                    lineHeight: 1,
+                    marginTop: '1px',
+                  }}
+                >
+                  Ziguinchor
+                </div>
               </div>
             </div>
+
+            <button
+              type="button"
+              className="mobile-menu-toggle"
+              onClick={onClose}
+              aria-label="Fermer le menu"
+              style={{
+                color: '#8A92A6',
+                padding: '0.25rem',
+                borderRadius: '6px',
+              }}
+            >
+              <X size={18} />
+            </button>
           </div>
+
           <div
             style={{
-              fontSize: '0.68rem',
+              fontSize: '0.65rem',
               color: '#8A92A6',
-              marginTop: '0.45rem',
+              marginTop: '0.35rem',
               fontWeight: 500,
-              lineHeight: 1.25,
+              lineHeight: 1.2,
             }}
           >
             Gestion intelligente des stocks de quincaillerie
@@ -130,10 +136,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
         <nav
           className="sidebar-nav"
           style={{
-            padding: '0.5rem 0.65rem',
+            padding: '0.4rem 0.6rem',
             display: 'flex',
             flexDirection: 'column',
-            gap: '0.2rem',
+            gap: '0.12rem',
             overflowY: 'auto',
             flex: 1,
             background: 'transparent',
@@ -147,15 +153,15 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
                 key={item.to}
                 to={item.to}
                 onClick={() => {
-                  if (window.innerWidth <= 768) {
+                  if (window.innerWidth <= 1024) {
                     onClose();
                   }
                 }}
                 className={`nav-item ${active ? 'active' : ''}`}
                 style={{
-                  padding: '0.48rem 0.75rem',
-                  fontSize: '0.825rem',
-                  borderRadius: '10px',
+                  padding: '0.38rem 0.7rem',
+                  fontSize: '0.8rem',
+                  borderRadius: '9px',
                   background: active ? '#FDF2F6' : 'transparent',
                   color: active ? '#C96C8E' : '#4A5568',
                   border: active ? '1px solid #F6D5E1' : '1px solid transparent',
@@ -165,22 +171,26 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
                   justifyContent: 'space-between',
                   textDecoration: 'none',
                   transition: 'all 0.15s ease',
+                  flexShrink: 0,
                 }}
               >
-                <div style={{ gap: '0.65rem', display: 'flex', alignItems: 'center' }}>
+                <div style={{ gap: '0.6rem', display: 'flex', alignItems: 'center', minWidth: 0 }}>
                   <IconComponent
-                    size={16}
+                    size={15}
                     strokeWidth={active ? 2.3 : 1.9}
                     color={active ? '#C96C8E' : '#718096'}
+                    style={{ flexShrink: 0 }}
                   />
-                  <span>{item.label}</span>
+                  <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    {item.label}
+                  </span>
                 </div>
                 {item.badge !== null && item.badge !== undefined && (
                   <span
                     style={{
                       background: '#E8A5BD',
                       color: '#202747',
-                      fontSize: '0.65rem',
+                      fontSize: '0.64rem',
                       fontWeight: 800,
                       width: '18px',
                       height: '18px',
@@ -188,6 +198,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
+                      flexShrink: 0,
                     }}
                   >
                     {item.badge}
@@ -198,13 +209,13 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
           })}
         </nav>
 
-        {/* Bottom Card matching mockup with realistic Casamance worker */}
-        <div style={{ padding: '0.75rem', marginTop: 'auto', marginBottom: '0.35rem' }}>
+        {/* Bottom Card with realistic Casamance worker */}
+        <div style={{ padding: '0.5rem 0.65rem 0.65rem 0.65rem', marginTop: 'auto', flexShrink: 0 }}>
           <div
             style={{
               position: 'relative',
-              height: '115px',
-              borderRadius: '12px',
+              height: '88px',
+              borderRadius: '11px',
               overflow: 'hidden',
               boxShadow: '0 4px 12px rgba(32, 39, 71, 0.08)',
               border: '1px solid #F1E5EC',
@@ -215,27 +226,26 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
               alt="Femme Quincaillerie Ziguinchor"
               style={{ width: '100%', height: '100%', objectFit: 'cover' }}
             />
-            {/* Dark gradient overlay */}
             <div
               style={{
                 position: 'absolute',
                 inset: 0,
                 background:
-                  'linear-gradient(to top, rgba(32, 39, 71, 0.92) 0%, rgba(32, 39, 71, 0.45) 55%, transparent 100%)',
+                  'linear-gradient(to top, rgba(32, 39, 71, 0.92) 0%, rgba(32, 39, 71, 0.45) 60%, transparent 100%)',
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'flex-end',
-                padding: '0.65rem',
+                padding: '0.55rem 0.65rem',
               }}
             >
               <div
                 style={{
                   color: '#FFFCFD',
-                  fontSize: '0.72rem',
+                  fontSize: '0.68rem',
                   fontWeight: 700,
-                  lineHeight: 1.25,
+                  lineHeight: 1.2,
                   fontStyle: 'italic',
-                  marginBottom: '0.2rem',
+                  marginBottom: '0.15rem',
                 }}
               >
                 Construisons ensemble un avenir plus solide
@@ -243,13 +253,13 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
               <div
                 style={{
                   color: '#E9E1F5',
-                  fontSize: '0.65rem',
+                  fontSize: '0.62rem',
                   display: 'flex',
                   alignItems: 'center',
                   gap: '0.25rem',
                 }}
               >
-                <MapPin size={11} color="#E8A5BD" />
+                <MapPin size={10} color="#E8A5BD" />
                 <span>Ziguinchor, Sénégal</span>
               </div>
             </div>

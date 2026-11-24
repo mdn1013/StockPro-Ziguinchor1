@@ -559,16 +559,7 @@ export const Parametres: React.FC = () => {
 
       {/* ─── TAB A: Profil de la quincaillerie ───────────────────────────────── */}
       {activeTab === 'PROFIL' && (
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'minmax(0, 1.1fr) minmax(0, 1fr)',
-            gap: '0.85rem',
-            alignItems: 'stretch',
-            width: '100%',
-            flex: 1,
-          }}
-        >
+        <div className="settings-two-col">
           {/* Main Form Left Column */}
           <div
             className="glass-card"
@@ -1085,16 +1076,7 @@ export const Parametres: React.FC = () => {
 
       {/* ─── TAB B: Règles des alertes ───────────────────────────────────────── */}
       {activeTab === 'ALERTES' && (
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'minmax(0, 1.1fr) minmax(0, 1fr)',
-            gap: '0.85rem',
-            alignItems: 'stretch',
-            width: '100%',
-            flex: 1,
-          }}
-        >
+        <div className="settings-two-col">
           {/* Main Alert Rules Form */}
           <div
             className="glass-card"
@@ -1478,15 +1460,7 @@ export const Parametres: React.FC = () => {
           </div>
 
           {/* Gateways Grid */}
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)',
-              gap: '0.85rem',
-              alignItems: 'stretch',
-              width: '100%',
-            }}
-          >
+          <div className="settings-two-col">
             {/* Wave Senegal Card */}
             <div
               className="glass-card"
@@ -1859,16 +1833,7 @@ export const Parametres: React.FC = () => {
 
       {/* ─── TAB D: Sécurité & sauvegardes (2 cartes distinctes) ─────────────── */}
       {activeTab === 'SECURITE' && (
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)',
-            gap: '0.85rem',
-            alignItems: 'stretch',
-            width: '100%',
-            flex: 1,
-          }}
-        >
+        <div className="settings-two-col">
           {/* CARTE 1 : Sécurité du compte */}
           <div
             className="glass-card"
