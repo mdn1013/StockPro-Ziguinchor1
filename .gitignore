@@ -40,5 +40,8 @@ backend/uploads/*
 .DS_Store
 Thumbs.db
 
-# Docker
+# Docker & Cloud Build Artifacts
 .dockerignore
+.vercel/
+
+.vercel

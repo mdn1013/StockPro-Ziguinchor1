@@ -8,6 +8,7 @@ declare global {
 export const prisma =
   globalThis.prismaGlobal ||
   new PrismaClient({
+    ...(process.env.SQLITE_URL ? { datasources: { db: { url: process.env.SQLITE_URL } } } : {}),
     log: process.env.NODE_ENV === 'development' ? ['query', 'error', 'warn'] : ['error'],
   });
 

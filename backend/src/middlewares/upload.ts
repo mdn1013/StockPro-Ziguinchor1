@@ -4,7 +4,9 @@ import fs from 'fs';
 import { v4 as uuidv4 } from 'uuid';
 import { env } from '../config/env';
 
-const uploadDir = path.resolve(process.cwd(), env.UPLOAD_DIR);
+const uploadDir = path.isAbsolute(env.UPLOAD_DIR)
+  ? env.UPLOAD_DIR
+  : path.resolve(process.env.VERCEL ? '/tmp' : process.cwd(), env.UPLOAD_DIR);
 
 if (!fs.existsSync(uploadDir)) {
   fs.mkdirSync(uploadDir, { recursive: true });
