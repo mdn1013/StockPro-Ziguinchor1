@@ -159,13 +159,14 @@ export const FournisseurDashboard: React.FC = () => {
       </div>
 
       {/* ── KPI Cards ─────────────────────────────────────────────────── */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(195px, 1fr))', gap: '0.9rem' }}>
         <StatCard
+          label="Mes Produits Référencés"
           title="Mes Produits Référencés"
           value={kpis.totalProduits}
           icon="📦"
           subtitle="Toutes familles confondues"
-          color="primary"
+          variant="primary"
         />
 
         <div

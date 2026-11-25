@@ -1230,18 +1230,15 @@ const GestionnaireDashboard: React.FC = () => {
     queryFn: () => fournisseursApi.getAll(),
   });
 
-  const totalStockUnits = produits.reduce((acc, p) => {
-    const q = p.stocks?.reduce((sAcc, s) => sAcc + (s.quantite || 0), 0) || 0;
-    return acc + q;
-  }, 0);
+  const getProdQty = (p?: Produit) =>
+    p ? p.stockTotal ?? (p.stocks?.reduce((acc, s) => acc + (s.quantite || 0), 0) || 0) : 0;
 
-  const produitsEnRupture = produits.filter((p) => {
-    const totalQte = p.stocks?.reduce((acc, s) => acc + (s.quantite || 0), 0) || 0;
-    return totalQte <= 0;
-  });
+  const totalStockUnits = produits.reduce((acc, p) => acc + getProdQty(p), 0);
+
+  const produitsEnRupture = produits.filter((p) => getProdQty(p) <= 0);
 
   const produitsStockFaible = produits.filter((p) => {
-    const totalQte = p.stocks?.reduce((acc, s) => acc + (s.quantite || 0), 0) || 0;
+    const totalQte = getProdQty(p);
     return totalQte > 0 && totalQte <= (p.stockMin || 10);
   });
 
@@ -1376,7 +1373,7 @@ const GestionnaireDashboard: React.FC = () => {
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.625rem' }}>
               {[...produitsEnRupture, ...produitsStockFaible].slice(0, 5).map((p) => {
-                const totalQte = p.stocks?.reduce((acc, s) => acc + (s.quantite || 0), 0) || 0;
+                const totalQte = getProdQty(p);
                 const isRupture = totalQte <= 0;
                 return (
                   <div
@@ -1496,7 +1493,8 @@ const VendeurDashboard: React.FC = () => {
 
   const selectedProduit = produits.find((p) => p.id === selectedProduitId);
   const selectedProduitStock =
-    selectedProduit?.stocks?.reduce((acc, s) => acc + (s.quantite || 0), 0) || 0;
+    selectedProduit?.stockTotal ??
+    (selectedProduit?.stocks?.reduce((acc, s) => acc + (s.quantite || 0), 0) || 0);
   const montantCalcule = (selectedProduit?.prixVente || 0) * quantiteVente;
 
   const handleOpenVenteModal = (prodId?: string) => {
@@ -1671,7 +1669,7 @@ const VendeurDashboard: React.FC = () => {
         </div>
 
         <div className="table-container">
-          <table className="custom-table">
+          <table className="table">
             <thead>
               <tr>
                 <th>Produit / Matériau</th>
@@ -1691,7 +1689,8 @@ const VendeurDashboard: React.FC = () => {
               ) : (
                 filteredProduits.slice(0, 10).map((prod) => {
                   const stockQte =
-                    prod.stocks?.reduce((acc, s) => acc + (s.quantite || 0), 0) || 0;
+                    prod.stockTotal ??
+                    (prod.stocks?.reduce((acc, s) => acc + (s.quantite || 0), 0) || 0);
                   const isDispo = stockQte > 0;
                   return (
                     <tr key={prod.id}>
@@ -2286,7 +2285,7 @@ const UserDashboard: React.FC = () => {
           </button>
         </div>
         <div className="table-container">
-          <table className="custom-table">
+          <table className="table">
             <thead>
               <tr>
                 <th>Référence</th>

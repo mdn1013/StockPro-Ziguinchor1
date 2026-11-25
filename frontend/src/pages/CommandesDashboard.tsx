@@ -254,13 +254,14 @@ export const CommandesDashboard: React.FC = () => {
       </div>
 
       {/* ── Cartes KPIs ──────────────────────────────────────────────── */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(195px, 1fr))', gap: '0.9rem' }}>
         <StatCard
+          label="Total Commandes"
           title="Total Commandes"
           value={totalCommandes}
           icon="📑"
           subtitle="Toutes catégories"
-          color="primary"
+          variant="primary"
         />
 
         <div
