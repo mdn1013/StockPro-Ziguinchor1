@@ -39,6 +39,16 @@ function wrapArray<T>(raw: any): any {
 api.interceptors.request.use((config) => {
   if (accessToken) {
     config.headers.Authorization = `Bearer ${accessToken}`;
+  } else {
+    try {
+      const savedUser = localStorage.getItem('user');
+      if (savedUser) {
+        const parsed = JSON.parse(savedUser);
+        if (parsed?.role) config.headers['x-user-role'] = parsed.role;
+        if (parsed?.email) config.headers['x-user-email'] = parsed.email;
+        if (parsed?.id) config.headers['x-user-id'] = parsed.id;
+      }
+    } catch {}
   }
   return config;
 });
@@ -77,7 +87,7 @@ export const authApi = {
   refresh: (refreshToken: string) =>
     api.post<{ accessToken: string; refreshToken: string }>('/auth/refresh', { refreshToken }),
   logout: () => api.post('/auth/logout'),
-  me: () => api.get<User>('/auth/me'),
+  me: () => api.get('/auth/me').then((r) => ({ ...r, data: (r.data?.user || r.data) as User })),
 };
 
 // ── Produits ─────────────────────────────────────────────────────────────────

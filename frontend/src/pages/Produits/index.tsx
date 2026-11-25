@@ -40,7 +40,15 @@ export const Produits: React.FC = () => {
     montant: 0,
   });
 
-  const { isAdmin, canAddProduct, isUtilisateur } = useAuth();
+  const {
+    isAdmin,
+    isGestionnaire,
+    isGestionnaireCommandes,
+    isVendeur,
+    isFournisseur,
+    canAddProduct,
+    isUtilisateur,
+  } = useAuth();
   const navigate = useNavigate();
 
   const searchKeyword = searchParams.get('q') || '';
@@ -145,30 +153,82 @@ export const Produits: React.FC = () => {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-      {/* Accueil Page Header */}
+      {/* Role-Specific Catalogue Header */}
       <PageHeader
-        pageName="Catalogue & Niveaux de Stock"
-        badge="Disponibilités & Articles"
+        pageName={
+          isVendeur
+            ? 'Espace Vendeur • Catalogue & Ajout de Produits'
+            : isGestionnaire
+            ? 'Espace Gestionnaire • Catalogue & Seuils de Stock'
+            : isGestionnaireCommandes
+            ? "Centrale d'Achats • Articles & Réapprovisionnement"
+            : isFournisseur
+            ? 'Portail Fournisseur • Articles Référencés'
+            : isUtilisateur
+            ? 'Boutique Quincaillerie BTP • Catalogue & Tarifs'
+            : 'Administration • Catalogue Général des Produits'
+        }
+        badge={
+          isVendeur
+            ? 'Ajout Produits & Ventes Comptoir'
+            : isGestionnaire
+            ? 'Contrôle Logistique'
+            : isGestionnaireCommandes
+            ? 'Approvisionnements'
+            : isFournisseur
+            ? 'Espace Partenaire'
+            : isUtilisateur
+            ? 'Commande en Ligne Wave / OM'
+            : 'Supervision Catalogue'
+        }
         icon="📦"
         description={
-          isUtilisateur
-            ? "Espace Utilisateur : consultation des articles disponibles et stocks possibles avec règlement Wave / Orange Money"
-            : "Catalogue général StockPro Ziguinchor : ajout de nouveaux articles, consultation des stocks et gestion des prix"
+          isVendeur
+            ? 'Ajoutez librement de nouveaux produits de quincaillerie au catalogue, mettez à jour les fiches et lancez les ventes comptoir.'
+            : isGestionnaire
+            ? 'Pilotez les références, les seuils minimaux de sécurité et les entrées/sorties en entrepôt.'
+            : isGestionnaireCommandes
+            ? 'Consultez les niveaux de réserve et émettez des bons de commande vers les fournisseurs agréés.'
+            : isFournisseur
+            ? 'Suivez la disponibilité en temps réel de vos références distribuées par StockPro Ziguinchor.'
+            : isUtilisateur
+            ? 'Consultez les articles disponibles en temps réel et réglez vos commandes par Wave ou Orange Money.'
+            : 'Catalogue général StockPro Ziguinchor : ajout de nouveaux articles, supervision des stocks, prix et suppressions.'
         }
       >
-        {canAddProduct && (
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={() => {
-              setEditingProduit(null);
-              setIsModalOpen(true);
-            }}
-          >
-            <span>➕</span>
-            <span>Nouveau Produit</span>
-          </button>
-        )}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
+          {isVendeur && (
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => navigate('/ventes')}
+            >
+              <span>⚡</span>
+              <span>Aller à la Caisse</span>
+            </button>
+          )}
+          {canAddProduct && (
+            <button
+              type="button"
+              className="btn btn-primary"
+              style={
+                isVendeur
+                  ? {
+                      background: 'linear-gradient(135deg, #059669 0%, #047857 100%)',
+                      boxShadow: '0 4px 14px rgba(5, 150, 105, 0.25)',
+                    }
+                  : undefined
+              }
+              onClick={() => {
+                setEditingProduit(null);
+                setIsModalOpen(true);
+              }}
+            >
+              <span>➕</span>
+              <span>Nouveau Produit</span>
+            </button>
+          )}
+        </div>
       </PageHeader>
 
       {/* Filter Toolbar */}
@@ -465,46 +525,50 @@ export const Produits: React.FC = () => {
                         </div>
                       </div>
 
-                      <div style={{ display: 'flex', gap: '0.35rem', alignItems: 'center' }}>
-                        <button
-                          type="button"
-                          className="btn btn-ghost btn-sm btn-icon"
-                          title="Code QR & Étiquette rayon"
-                          style={{
-                            width: '32px',
-                            height: '32px',
-                            borderRadius: '8px',
-                            border: '1px solid #fecdd3',
-                            background: '#fff1f2',
-                            color: '#e11d48',
-                          }}
-                          onClick={() => setSelectedProductForQr(p)}
-                        >
-                          📱
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-ghost btn-sm btn-icon"
-                          title="Modifier le produit"
-                          style={{
-                            width: '32px',
-                            height: '32px',
-                            borderRadius: '8px',
-                            border: '1px solid #e2e8f0',
-                            background: '#f8fafc',
-                          }}
-                          onClick={() => {
-                            setEditingProduit(p);
-                            setIsModalOpen(true);
-                          }}
-                        >
-                          ✏️
-                        </button>
+                      <div style={{ display: 'flex', gap: '0.35rem', alignItems: 'center', flexWrap: 'wrap' }}>
+                        {!isUtilisateur && !isFournisseur && (
+                          <button
+                            type="button"
+                            className="btn btn-ghost btn-sm btn-icon"
+                            title="Code QR & Étiquette rayon"
+                            style={{
+                              width: '32px',
+                              height: '32px',
+                              borderRadius: '8px',
+                              border: '1px solid #fecdd3',
+                              background: '#fff1f2',
+                              color: '#e11d48',
+                            }}
+                            onClick={() => setSelectedProductForQr(p)}
+                          >
+                            📱
+                          </button>
+                        )}
+                        {canAddProduct && (
+                          <button
+                            type="button"
+                            className="btn btn-ghost btn-sm btn-icon"
+                            title="Modifier le produit"
+                            style={{
+                              width: '32px',
+                              height: '32px',
+                              borderRadius: '8px',
+                              border: '1px solid #e2e8f0',
+                              background: '#f8fafc',
+                            }}
+                            onClick={() => {
+                              setEditingProduit(p);
+                              setIsModalOpen(true);
+                            }}
+                          >
+                            ✏️
+                          </button>
+                        )}
                         {isAdmin && (
                           <button
                             type="button"
                             className="btn btn-ghost btn-sm btn-icon"
-                            title="Supprimer (Admin)"
+                            title="Supprimer (Admin uniquement)"
                             style={{
                               width: '32px',
                               height: '32px',
@@ -518,27 +582,100 @@ export const Produits: React.FC = () => {
                             🗑️
                           </button>
                         )}
-                        <button
-                          type="button"
-                          className="btn btn-primary btn-sm"
-                          style={{
-                            fontSize: '0.75rem',
-                            padding: '0.35rem 0.65rem',
-                            borderRadius: '8px',
-                            fontWeight: 700,
-                          }}
-                          onClick={() => {
-                            setPaymentModalData({
-                              isOpen: true,
-                              commandeId: 'cmd-' + p.id,
-                              reference: `ACHAT-${p.nom.slice(0, 8).toUpperCase().replace(/\s+/g, '-')}-${Date.now().toString().slice(-4)}`,
-                              montant: p.prixVente,
-                            });
-                          }}
-                          title="Paiement instantané Wave ou Orange Money"
-                        >
-                          🛒 Payer
-                        </button>
+                        {isVendeur && (
+                          <button
+                            type="button"
+                            className="btn btn-primary btn-sm"
+                            style={{
+                              fontSize: '0.75rem',
+                              padding: '0.35rem 0.65rem',
+                              borderRadius: '8px',
+                              fontWeight: 700,
+                              background: 'linear-gradient(135deg, #059669 0%, #047857 100%)',
+                            }}
+                            onClick={() => navigate('/ventes')}
+                            title="Encaisser une vente comptoir"
+                          >
+                            ⚡ Vendre
+                          </button>
+                        )}
+                        {isGestionnaire && (
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            style={{
+                              fontSize: '0.75rem',
+                              padding: '0.35rem 0.65rem',
+                              borderRadius: '8px',
+                              fontWeight: 700,
+                              color: '#1D4ED8',
+                              borderColor: '#BFDBFE',
+                              background: '#EFF6FF',
+                            }}
+                            onClick={() => navigate('/mouvements')}
+                            title="Enregistrer une entrée ou sortie de stock"
+                          >
+                            📥 Mouvement
+                          </button>
+                        )}
+                        {isGestionnaireCommandes && (
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            style={{
+                              fontSize: '0.75rem',
+                              padding: '0.35rem 0.65rem',
+                              borderRadius: '8px',
+                              fontWeight: 700,
+                              color: '#7C3AED',
+                              borderColor: '#DDD6FE',
+                              background: '#F5F3FF',
+                            }}
+                            onClick={() => navigate('/commandes')}
+                            title="Émettre un bon de commande fournisseur"
+                          >
+                            📋 Réappro
+                          </button>
+                        )}
+                        {isFournisseur && (
+                          <span
+                            style={{
+                              fontSize: '0.72rem',
+                              fontWeight: 700,
+                              padding: '0.3rem 0.6rem',
+                              borderRadius: '8px',
+                              background: '#FFFBEB',
+                              color: '#B45309',
+                              border: '1px solid #FDE68A',
+                            }}
+                          >
+                            🏭 Référencé
+                          </span>
+                        )}
+                        {isUtilisateur && (
+                          <button
+                            type="button"
+                            className="btn btn-primary btn-sm"
+                            style={{
+                              fontSize: '0.75rem',
+                              padding: '0.35rem 0.65rem',
+                              borderRadius: '8px',
+                              fontWeight: 700,
+                              background: 'linear-gradient(135deg, #0284C7 0%, #0369A1 100%)',
+                            }}
+                            onClick={() => {
+                              setPaymentModalData({
+                                isOpen: true,
+                                commandeId: 'cmd-' + p.id,
+                                reference: `ACHAT-${p.nom.slice(0, 8).toUpperCase().replace(/\s+/g, '-')}-${Date.now().toString().slice(-4)}`,
+                                montant: p.prixVente,
+                              });
+                            }}
+                            title="Commander et payer par Wave ou Orange Money"
+                          >
+                            🛒 Acheter
+                          </button>
+                        )}
                       </div>
                     </div>
                   </div>

@@ -1459,6 +1459,7 @@ const VendeurDashboard: React.FC = () => {
   // Search & products
   const [searchTerm, setSearchTerm] = useState('');
   const [isVenteModalOpen, setIsVenteModalOpen] = useState(false);
+  const [isNewProductModalOpen, setIsNewProductModalOpen] = useState(false);
   const [selectedProduitId, setSelectedProduitId] = useState('');
   const [quantiteVente, setQuantiteVente] = useState(1);
   const [modePaiement, setModePaiement] = useState<'ESPECES' | 'WAVE' | 'ORANGE_MONEY'>('ESPECES');
@@ -1552,21 +1553,31 @@ const VendeurDashboard: React.FC = () => {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
       <PageHeader
         pageName="Tableau de Bord Commercial & Caisse • Vendeur"
-        badge="Enregistrement des Ventes & Encaissements"
+        badge="Ventes, Encaissements & Ajout Produits"
         icon="🛒"
-        description="Consultez les stocks disponibles, enregistréez les ventes immédiates (diminution automatique du stock) et encaissez par Espèces, Wave ou Orange Money"
+        description="Ajoutez de nouveaux produits au catalogue, consultez les stocks disponibles et enregistrez les ventes comptoir (Espèces, Wave ou Orange Money)"
       >
-        <button
-          type="button"
-          className="btn btn-primary"
-          style={{
-            background: 'linear-gradient(135deg, #059669 0%, #10b981 100%)',
-            boxShadow: '0 4px 14px rgba(16, 185, 129, 0.25)',
-          }}
-          onClick={() => handleOpenVenteModal()}
-        >
-          ⚡ Nouvelle Vente / Caisse
-        </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => setIsNewProductModalOpen(true)}
+          >
+            <span>➕</span>
+            <span>Nouveau Produit</span>
+          </button>
+          <button
+            type="button"
+            className="btn btn-primary"
+            style={{
+              background: 'linear-gradient(135deg, #059669 0%, #10b981 100%)',
+              boxShadow: '0 4px 14px rgba(16, 185, 129, 0.25)',
+            }}
+            onClick={() => handleOpenVenteModal()}
+          >
+            ⚡ Nouvelle Vente / Caisse
+          </button>
+        </div>
       </PageHeader>
 
       {/* Row 1: StatCards Vendeur */}
@@ -1935,6 +1946,17 @@ const VendeurDashboard: React.FC = () => {
           </div>
         </Modal>
       )}
+
+      {/* Modal Ajout Nouveau Produit (Vendeur) */}
+      <ProduitForm
+        isOpen={isNewProductModalOpen}
+        onClose={() => setIsNewProductModalOpen(false)}
+        produit={null}
+        onSuccess={() => {
+          queryClient.invalidateQueries({ queryKey: ['produits'] });
+          queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+        }}
+      />
     </div>
   );
 };

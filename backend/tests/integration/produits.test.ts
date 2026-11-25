@@ -29,6 +29,12 @@ describe('Integration Tests - /api/produits', () => {
     { expiresIn: '1h' }
   );
 
+  const clientToken = jwt.sign(
+    { id: 'client-id', email: 'client@stockpro.sn', role: 'USER' },
+    env.JWT_SECRET,
+    { expiresIn: '1h' }
+  );
+
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -63,10 +69,36 @@ describe('Integration Tests - /api/produits', () => {
     expect(res.body.produits[0].stockTotal).toBe(30);
   });
 
-  it('devrait refuser la création de produit à un VENDEUR (403 Forbidden)', async () => {
+  it('devrait permettre la création de produit par un VENDEUR (201 Created)', async () => {
+    (prisma.produit.findUnique as any).mockResolvedValue(null);
+    (prisma.produit.create as any).mockResolvedValue({
+      id: 'p-vend',
+      nom: 'Ciment SOCOCIM 50kg',
+      prixAchat: 4200,
+      prixVente: 4800,
+      stockMin: 15,
+      actif: true,
+    });
+
     const res = await request(app)
       .post('/api/produits')
       .set('Authorization', `Bearer ${vendeurToken}`)
+      .send({
+        nom: 'Ciment SOCOCIM 50kg',
+        prixAchat: 4200,
+        prixVente: 4800,
+        stockMin: 15,
+      });
+
+    expect(res.status).toBe(201);
+    expect(res.body).toHaveProperty('produit');
+    expect(res.body.produit.nom).toBe('Ciment SOCOCIM 50kg');
+  });
+
+  it('devrait refuser la création de produit à un simple USER client (403 Forbidden)', async () => {
+    const res = await request(app)
+      .post('/api/produits')
+      .set('Authorization', `Bearer ${clientToken}`)
       .send({
         nom: 'Nouveau Produit',
         prixAchat: 5000,

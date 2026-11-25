@@ -54,7 +54,7 @@ router.get('/familles', authenticateJWT, async (_req: Request, res: Response): P
 router.post(
   '/familles',
   authenticateJWT,
-  requireRole('ADMIN', 'GESTIONNAIRE'),
+  requireRole('ADMIN', 'GESTIONNAIRE', 'VENDEUR'),
   async (req: Request, res: Response): Promise<void> => {
     const parsed = familleSchema.safeParse(req.body);
     if (!parsed.success) {
@@ -91,7 +91,7 @@ router.get('/familles/:id/sous-familles', authenticateJWT, async (req: Request, 
 router.post(
   '/familles/:id/sous-familles',
   authenticateJWT,
-  requireRole('ADMIN', 'GESTIONNAIRE'),
+  requireRole('ADMIN', 'GESTIONNAIRE', 'VENDEUR'),
   async (req: Request, res: Response): Promise<void> => {
     const { id } = req.params;
 
@@ -215,7 +215,7 @@ router.get('/:id', authenticateJWT, async (req: Request, res: Response): Promise
 router.post(
   '/',
   authenticateJWT,
-  requireRole('ADMIN', 'GESTIONNAIRE'),
+  requireRole('ADMIN', 'GESTIONNAIRE', 'VENDEUR'),
   upload.single('photo'),
   async (req: Request, res: Response): Promise<void> => {
     const parsed = createProduitSchema.safeParse(req.body);
@@ -330,7 +330,7 @@ router.post(
 router.put(
   '/:id',
   authenticateJWT,
-  requireRole('ADMIN', 'GESTIONNAIRE'),
+  requireRole('ADMIN', 'GESTIONNAIRE', 'VENDEUR'),
   upload.single('photo'),
   async (req: Request, res: Response): Promise<void> => {
     const { id } = req.params;

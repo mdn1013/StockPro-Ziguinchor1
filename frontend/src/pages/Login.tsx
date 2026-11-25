@@ -27,7 +27,7 @@ export const Login: React.FC = () => {
   const [regConfirmPassword, setRegConfirmPassword] = useState('');
   const [showRegPassword, setShowRegPassword] = useState(false);
 
-  const { login } = useAuth();
+  const { login, switchDemoRole } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -132,9 +132,12 @@ export const Login: React.FC = () => {
         'gestionnaire@stockpro.sn': 'GESTIONNAIRE',
         'vendeur@stockpro.sn': 'VENDEUR',
         'fournisseur@sococim.sn': 'FOURNISSEUR',
+        'commandes@stockpro.sn': 'GESTIONNAIRE_COMMANDES',
+        'client@gmail.com': 'USER',
       };
       const r = roleMap[demoEmail] || 'ADMIN';
-      window.location.href = `/dashboard?demoRole=${r}`;
+      switchDemoRole(r);
+      navigate('/dashboard', { replace: true });
     } finally {
       setIsSubmitting(false);
     }
@@ -477,7 +480,7 @@ export const Login: React.FC = () => {
                 value={regRole}
                 onChange={(e) => setRegRole(e.target.value as any)}
               >
-                <option value="VENDEUR">🛒 Vendeur Commercial (Caisse, ventes comptoir & tickets)</option>
+                <option value="VENDEUR">🛒 Vendeur Commercial (Ajout produits, caisse & ventes comptoir)</option>
                 <option value="GESTIONNAIRE">📋 Gestionnaire de Stock (Gestion dépôts & réceptions)</option>
                 <option value="ADMIN">👑 Administrateur (Supervision globale & audit)</option>
               </select>
@@ -643,7 +646,7 @@ export const Login: React.FC = () => {
                 onClick={() => handleFillCredentials('vendeur@stockpro.sn', 'Vendeur123!')}
               >
                 <span>🛒 <strong>Vendeur :</strong> O. Fall</span>
-                <span style={{ color: '#15803d', fontSize: '0.72rem', fontWeight: 700 }}>Caisse & Vente →</span>
+                <span style={{ color: '#15803d', fontSize: '0.72rem', fontWeight: 700 }}>Caisse & + Produits →</span>
               </button>
 
               <button

@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './hooks/useAuth';
 import Layout from './components/Layout';
 import Login from './pages/Login';
@@ -20,51 +20,57 @@ import { LitigesAvis as LitigesAvisPage } from './pages/LitigesAvis';
 import { Parametres as ParametresPage } from './pages/Parametres';
 import { Role } from './types';
 import LoadingSpinner from './components/LoadingSpinner';
+import { ShieldAlert, ArrowLeft } from 'lucide-react';
 
 const ProtectedRoute: React.FC<{ children: React.ReactNode; roles?: Role[] }> = ({ children, roles }) => {
   const { isAuthenticated, isLoading, user } = useAuth();
+  const navigate = useNavigate();
+
   if (isLoading) return <LoadingSpinner fullscreen text="Chargement..." />;
   if (!isAuthenticated) return <Navigate to="/login" replace />;
+
   if (roles && user && !roles.includes(user.role)) {
     return (
       <div
         style={{
-          padding: '3rem 2rem',
+          padding: '2.5rem 2rem',
           textAlign: 'center',
-          maxWidth: '520px',
-          margin: '4rem auto',
+          maxWidth: '500px',
+          margin: '3rem auto',
           background: '#ffffff',
           borderRadius: '16px',
-          border: '1px solid #edf0f7',
-          boxShadow: '0 4px 20px rgba(0,0,0,0.06)',
+          border: '1px solid #e2e8f0',
+          boxShadow: '0 8px 28px rgba(15, 23, 42, 0.06)',
         }}
       >
-        <div style={{ fontSize: '3rem', marginBottom: '0.75rem' }}>🛡️</div>
-        <h2 style={{ fontSize: '1.3rem', fontWeight: 800, color: '#0f172a', marginBottom: '0.5rem' }}>
-          Espace Réservé
+        <div
+          style={{
+            width: '54px',
+            height: '54px',
+            borderRadius: '50%',
+            background: '#FEF2F2',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            margin: '0 auto 1rem',
+          }}
+        >
+          <ShieldAlert size={26} color="#DC2626" />
+        </div>
+        <h2 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#0f172a', marginBottom: '0.5rem' }}>
+          Accès Réservé à un Autre Profil
         </h2>
-        <p style={{ color: '#64748b', fontSize: '0.85rem', marginBottom: '1.5rem', lineHeight: 1.5 }}>
-          Cette vue est réservée aux profils <strong>{roles.join(', ')}</strong>. Vous êtes actuellement en rôle{' '}
-          <strong>{user?.role}</strong>.
+        <p style={{ color: '#64748b', fontSize: '0.85rem', marginBottom: '1.5rem', lineHeight: 1.55 }}>
+          Cette rubrique est strictement réservée aux profils <strong>{roles.join(', ')}</strong>. Votre session actuelle correspond à l'espace <strong>{user.role}</strong>.
         </p>
-        <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center' }}>
+        <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center', flexWrap: 'wrap' }}>
           <button
             type="button"
             className="btn btn-primary"
-            onClick={() => {
-              window.location.href = '/dashboard?demoRole=ADMIN';
-            }}
+            onClick={() => navigate('/dashboard')}
           >
-            👑 Accéder en Administrateur
-          </button>
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={() => {
-              window.location.href = '/dashboard';
-            }}
-          >
-            🏠 Retour Accueil
+            <ArrowLeft size={16} />
+            <span>Retourner à Mon Espace</span>
           </button>
         </div>
       </div>
@@ -84,20 +90,111 @@ const AppRoutes: React.FC = () => {
       <Route element={<ProtectedRoute><Layout /></ProtectedRoute>}>
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/produits" element={<ProduitsPage />} />
-        <Route path="/categories" element={<CategoriesPage />} />
-        <Route path="/fournisseurs" element={<FournisseursPage />} />
-        <Route path="/commandes" element={<CommandesPage />} />
-        <Route path="/commandes/:id" element={<CommandeDetail />} />
-        <Route path="/ventes" element={<VentesPage />} />
-        <Route path="/stock" element={<StockPage />} />
-        <Route path="/mouvements" element={<MouvementsPage />} />
-        <Route path="/transferts" element={<TransfertsPage />} />
-        <Route path="/depots" element={<DepotsPage />} />
+        <Route
+          path="/categories"
+          element={
+            <ProtectedRoute roles={[Role.ADMIN, Role.GESTIONNAIRE, Role.VENDEUR, Role.USER]}>
+              <CategoriesPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/fournisseurs"
+          element={
+            <ProtectedRoute roles={[Role.ADMIN, Role.GESTIONNAIRE, Role.GESTIONNAIRE_COMMANDES]}>
+              <FournisseursPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/commandes"
+          element={
+            <ProtectedRoute roles={[Role.ADMIN, Role.GESTIONNAIRE, Role.GESTIONNAIRE_COMMANDES, Role.FOURNISSEUR]}>
+              <CommandesPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/commandes/:id"
+          element={
+            <ProtectedRoute roles={[Role.ADMIN, Role.GESTIONNAIRE, Role.GESTIONNAIRE_COMMANDES, Role.FOURNISSEUR]}>
+              <CommandeDetail />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/ventes"
+          element={
+            <ProtectedRoute roles={[Role.ADMIN, Role.VENDEUR]}>
+              <VentesPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/stock"
+          element={
+            <ProtectedRoute roles={[Role.ADMIN, Role.GESTIONNAIRE, Role.VENDEUR]}>
+              <StockPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/mouvements"
+          element={
+            <ProtectedRoute roles={[Role.ADMIN, Role.GESTIONNAIRE]}>
+              <MouvementsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/transferts"
+          element={
+            <ProtectedRoute roles={[Role.ADMIN, Role.GESTIONNAIRE]}>
+              <TransfertsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/depots"
+          element={
+            <ProtectedRoute roles={[Role.ADMIN, Role.GESTIONNAIRE]}>
+              <DepotsPage />
+            </ProtectedRoute>
+          }
+        />
         <Route path="/litiges-avis" element={<LitigesAvisPage />} />
-        <Route path="/alertes" element={<AlertesPage />} />
-        <Route path="/rapports" element={<RapportsPage />} />
-        <Route path="/utilisateurs" element={<UtilisateursPage />} />
-        <Route path="/parametres" element={<ParametresPage />} />
+        <Route
+          path="/alertes"
+          element={
+            <ProtectedRoute roles={[Role.ADMIN, Role.GESTIONNAIRE, Role.GESTIONNAIRE_COMMANDES]}>
+              <AlertesPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/rapports"
+          element={
+            <ProtectedRoute roles={[Role.ADMIN, Role.GESTIONNAIRE]}>
+              <RapportsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/utilisateurs"
+          element={
+            <ProtectedRoute roles={[Role.ADMIN]}>
+              <UtilisateursPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/parametres"
+          element={
+            <ProtectedRoute roles={[Role.ADMIN]}>
+              <ParametresPage />
+            </ProtectedRoute>
+          }
+        />
       </Route>
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>
