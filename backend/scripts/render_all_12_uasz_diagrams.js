@@ -487,8 +487,8 @@ for (const d of diagrams.filter((item) => !onlyFilter || item.name.includes(only
     }
     h2 {
       color: #1e3a8a;
-      font-size: 21px;
-      font-weight: 700;
+      font-size: 23px;
+      font-weight: 800;
       margin: 0 0 10px 0;
       padding-bottom: 7px;
       border-bottom: 3px solid #C96C8E;
@@ -512,7 +512,8 @@ for (const d of diagrams.filter((item) => !onlyFilter || item.name.includes(only
       overflow: visible !important;
     }
     .label {
-      padding: 0 4px !important;
+      padding: 0 5px !important;
+      font-weight: 600;
     }
   </style>
 </head>
@@ -528,14 +529,14 @@ ${d.code.trim()}
       startOnLoad: false,
       theme: 'default',
       themeVariables: {
-        fontSize: '15px',
+        fontSize: '17px',
         fontFamily: 'Arial, Helvetica, sans-serif',
         nodeTextColor: '#0f172a',
         edgeLabelBackground: '#ffffff',
       },
-      flowchart: { useMaxWidth: false, htmlLabels: true, padding: 20, nodeSpacing: 32, rankSpacing: 38, curve: 'basis' },
-      sequence: { useMaxWidth: false, actorFontSize: '15px', messageFontSize: '14px', noteFontSize: '13px', mirrorActors: true },
-      state: { useMaxWidth: false, padding: 14 },
+      flowchart: { useMaxWidth: false, htmlLabels: true, padding: 22, nodeSpacing: 32, rankSpacing: 38, curve: 'basis' },
+      sequence: { useMaxWidth: false, actorFontSize: '17px', messageFontSize: '16px', noteFontSize: '15px', mirrorActors: true },
+      state: { useMaxWidth: false, padding: 16 },
       class: { useMaxWidth: false, htmlLabels: false }
     });
 
@@ -570,7 +571,7 @@ ${d.code.trim()}
 
         const availW = wrap.clientWidth - 16;
         const availH = wrap.clientHeight - 16;
-        const scale = Math.min(availW / vbW, availH / vbH, 1.35);
+        const scale = Math.min(availW / vbW, availH / vbH, 1.55);
         svg.style.width = Math.floor(vbW * scale) + 'px';
         svg.style.height = Math.floor(vbH * scale) + 'px';
       }
@@ -584,7 +585,7 @@ ${d.code.trim()}
   if (fs.existsSync(outPath)) fs.unlinkSync(outPath);
 
   const fileUrl = 'file:///' + TEMP_HTML.replace(/\\/g, '/');
-  const cmd = `"${EDGE_PATH}" --headless=new --disable-gpu --window-size=${d.width},${d.height} --virtual-time-budget=5000 --screenshot="${outPath}" "${fileUrl}"`;
+  const cmd = `"${EDGE_PATH}" --headless=new --disable-gpu --force-device-scale-factor=2 --window-size=${d.width},${d.height} --virtual-time-budget=5000 --screenshot="${outPath}" "${fileUrl}"`;
   execSync(cmd, { stdio: 'pipe' });
   console.log(`Rendered ${d.name} (${fs.statSync(outPath).size} bytes)`);
 }
