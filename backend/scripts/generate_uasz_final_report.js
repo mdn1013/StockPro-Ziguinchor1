@@ -25,7 +25,11 @@ const CAPTURES_DIR = 'C:\\Users\\user\\.gemini\\antigravity\\brain\\cb530461-57a
 const UASZ_LOGO_PATH = path.join(__dirname, 'temp_docx_extract', 'word', 'media', 'image1.jpeg');
 
 const OUTPUT_PATHS = [
+  'C:\\Users\\user\\Desktop\\Rapport_UASZ_StockPro_Complet_Diagrammes_et_Captures.docx',
+  'C:\\Users\\user\\Desktop\\Rapport_Final_UASZ_StockPro_HD_Complet.docx',
   'C:\\Users\\user\\Desktop\\Rapport_Stage_UASZ_StockPro_Ziguinchor.docx',
+  'C:\\Users\\user\\Downloads\\Rapport_UASZ_StockPro_Complet_Diagrammes_et_Captures.docx',
+  'C:\\Users\\user\\Downloads\\Rapport_Final_UASZ_StockPro_HD_Complet.docx',
   'C:\\Users\\user\\Downloads\\Rapport_Stage_UASZ_StockPro_Ziguinchor.docx',
   'C:\\Users\\user\\.gemini\\antigravity\\scratch\\stockpro-ziguinchor\\Rapport_Stage_UASZ_StockPro_Ziguinchor.docx',
   'C:\\Users\\user\\.gemini\\antigravity\\brain\\cb530461-57ab-4f21-a95a-a1bdd799d3dd\\Rapport_Stage_UASZ_StockPro_Ziguinchor.docx',
@@ -194,6 +198,7 @@ function figureBlock(fileName, caption, width = 668, height = 418) {
                   children: [
                     new ImageRun({
                       data: imgBuffer,
+                      type: 'png',
                       transformation: { width, height },
                     }),
                   ],
@@ -221,8 +226,78 @@ function figureBlock(fileName, caption, width = 668, height = 418) {
   ];
 }
 
+// Fiche explicative claire, nette, structurée et à grande police sous CHAQUE DIAGRAMME UML
+function diagramCard({ num, title, fileName, caption, goal, readingDesc, implDesc, imgW = 668, imgH = 390 }) {
+  return [
+    new Paragraph({
+      spacing: { before: 230, after: 110 },
+      shading: { fill: 'DCFCE7', type: ShadingType.CLEAR, color: 'auto' },
+      border: {
+        left: { style: BorderStyle.SINGLE, size: 24, color: '14532D' },
+      },
+      children: [
+        new TextRun({
+          text: `  Diagramme ${num} — ${title}`,
+          bold: true,
+          size: 28,
+          color: '14532D',
+          font: 'Arial',
+        }),
+      ],
+    }),
+    ...figureBlock(fileName, caption, imgW, imgH),
+    new Table({
+      width: { size: 100, type: WidthType.PERCENTAGE },
+      rows: [
+        new TableRow({
+          children: [
+            new TableCell({
+              shading: { fill: 'F8FAFC', type: ShadingType.CLEAR, color: 'auto' },
+              margins: { top: 125, bottom: 125, left: 160, right: 160 },
+              borders: {
+                top: { style: BorderStyle.SINGLE, size: 6, color: 'CBD5E1' },
+                bottom: { style: BorderStyle.SINGLE, size: 6, color: 'CBD5E1' },
+                left: { style: BorderStyle.SINGLE, size: 20, color: '14532D' },
+                right: { style: BorderStyle.SINGLE, size: 6, color: 'CBD5E1' },
+              },
+              children: [
+                new Paragraph({
+                  alignment: AlignmentType.JUSTIFIED,
+                  spacing: { after: 95, line: 305 },
+                  children: [
+                    new TextRun({ text: '• Objectif du diagramme UML : ', bold: true, size: 25, color: '14532D', font: 'Arial' }),
+                    new TextRun({ text: goal, size: 25, color: '0F172A', font: 'Arial' }),
+                  ],
+                }),
+                new Paragraph({
+                  alignment: AlignmentType.JUSTIFIED,
+                  spacing: { after: 95, line: 305 },
+                  children: [
+                    new TextRun({ text: '• Lecture détaillée des éléments & flux : ', bold: true, size: 25, color: '1E3A8A', font: 'Arial' }),
+                    new TextRun({ text: readingDesc, size: 25, color: '0F172A', font: 'Arial' }),
+                  ],
+                }),
+                new Paragraph({
+                  alignment: AlignmentType.JUSTIFIED,
+                  spacing: { after: 20, line: 305 },
+                  children: [
+                    new TextRun({ text: '• Traduction technique dans StockPro : ', bold: true, size: 25, color: '0369A1', font: 'Arial' }),
+                    new TextRun({ text: implDesc, size: 25, color: '0F172A', font: 'Arial' }),
+                  ],
+                }),
+              ],
+            }),
+          ],
+        }),
+      ],
+    }),
+    new Paragraph({ spacing: { after: 140 }, children: [new TextRun({ text: '' })] }),
+  ];
+}
+
 // Fiche explicative claire, nette, structurée et à grande police sous CHAQUE capture d'interface
 function interfaceCard({ num, title, fileName, caption, role, layoutDesc, actionsDesc, techDesc, imgW = 668, imgH = 418 }) {
+  const autoCaption = caption.replace(/^Figure\s+\d+\s*:\s*/, `Figure ${parseInt(num, 10) + 14} : `);
   return [
     new Paragraph({
       spacing: { before: 240, after: 110 },
@@ -240,7 +315,7 @@ function interfaceCard({ num, title, fileName, caption, role, layoutDesc, action
         }),
       ],
     }),
-    ...figureBlock(fileName, caption, imgW, imgH),
+    ...figureBlock(fileName, autoCaption, imgW, imgH),
     new Table({
       width: { size: 100, type: WidthType.PERCENTAGE },
       rows: [
@@ -338,6 +413,7 @@ async function generateReport() {
         children: [
           new ImageRun({
             data: logoBuf,
+            type: 'jpg',
             transformation: { width: 145, height: 140 },
           }),
         ],
@@ -640,13 +716,36 @@ async function generateReport() {
             [
               ['Remerciements, Résumé technique & Glossaire', 'Reconnaissance académique, synthèse d’ingénierie et terminologie complète'],
               ['Introduction générale', 'Contexte casamançais, problématique technique, objectifs GL et annonce du plan'],
-              ['1. Gestion de projet et approche méthodologique', 'Contexte GL, Scrum/Kanban, rituels, qualité & tests, justification des choix, rôles du binôme'],
-              ['2. Spécification et Analyse des besoins', 'Enquêtes terrain, besoins fonctionnels/non fonctionnels, User Stories, contraintes, 6 Diagrammes UML'],
-              ['3. Conception du système (Génie Logiciel)', 'Architecture & Design Patterns, Composants, Packages, Classes, MLD, Objets et Déploiement'],
-              ['4. Implémentation et test fonctionnel', 'Outils, algorithmes ACID, gestion d’exceptions, les 26 Captures HD expliquées et les 26 tests Vitest'],
+              ['1. Gestion de projet et approche méthodologique', 'Contexte GL, Scrum/Kanban (Diagramme 01), qualité, justification des choix, rôles du binôme'],
+              ['2. Spécification et Analyse des besoins', 'Enquêtes, acteurs, besoins, User Stories et 7 Diagrammes UML d’analyse expliqués (Diagrammes 02 à 08)'],
+              ['3. Conception du système (Génie Logiciel)', 'Architecture 3-Tiers, Patterns, MLD et 6 Diagrammes GL expliqués (Diagrammes 09 à 14 : Composants, Packages, Classes, Objets, Déploiement)'],
+              ['4. Implémentation et test fonctionnel', 'Outils, algorithmes ACID, gestion d’exceptions, les 26 Captures HD expliquées (Interfaces 01 à 26) et les 26 tests Vitest'],
               ['5. Conclusion générale & Bibliographie', 'Bilan du projet, difficultés surmontées, perspectives d’évolution et références'],
             ],
             [38, 62]
+          ),
+
+          h2('Répertoire complet des 14 Diagrammes UML & Génie Logiciel intégrés'),
+          styledTable(
+            ['N°', 'Intitulé du Diagramme UML / Génie Logiciel', 'Chapitre'],
+            [
+              ['Diagramme 01', 'Planification Agile Scrum & Flux Kanban en 4 Sprints (Figure 1)', 'Chapitre 1'],
+              ['Diagramme 02', 'Diagramme Global des Cas d’Utilisation UML — 6 Acteurs & RBAC (Figure 2)', 'Chapitre 2'],
+              ['Diagramme 03', 'Cas d’Utilisation Détaillé — Espace Vendeur Comptoir & Ajout Produit (Figure 3)', 'Chapitre 2'],
+              ['Diagramme 04', 'Diagramme de Séquence — Inscription Publique & Validation Administrateur (Figure 4)', 'Chapitre 2'],
+              ['Diagramme 05', 'Diagramme de Séquence — Ajout Sécurisé d’un Produit par le Vendeur (Figure 5)', 'Chapitre 2'],
+              ['Diagramme 06', 'Diagramme de Séquence — Vente Comptoir ACID, Wave/OM & Alerte Seuil (Figure 6)', 'Chapitre 2'],
+              ['Diagramme 07', 'Diagramme d’Activités UML — Processus Métier Vente, Stock & Réappro (Figure 7)', 'Chapitre 2'],
+              ['Diagramme 08', 'Diagramme d’États-Transitions UML — Cycle de Vie d’un Bon de Commande (Figure 8)', 'Chapitre 2'],
+              ['Diagramme 09', 'Architecture Logicielle 3-Tiers & Chaîne de Sécurité RBAC (Figure 9)', 'Chapitre 3'],
+              ['Diagramme 10', 'Diagramme de Composants UML — Architecture Modulaire Full-Stack (Figure 10)', 'Chapitre 3'],
+              ['Diagramme 11', 'Diagramme de Packages UML — Structuration Frontend & Backend (Figure 11)', 'Chapitre 3'],
+              ['Diagramme 12', 'Diagramme de Classes UML Conceptuel Complet — 11 Entités Métiers (Figure 12)', 'Chapitre 3'],
+              ['Diagramme 13', 'Diagramme d’Objets UML — Instance Concrète de Vente & Alerte Active (Figure 13)', 'Chapitre 3'],
+              ['Diagramme 14', 'Diagramme de Déploiement Physique & Cloud Unifié Node 22 / Docker (Figure 14)', 'Chapitre 3'],
+            ],
+            [18, 62, 20],
+            '14532D'
           ),
 
           pageBreak(),
@@ -688,7 +787,17 @@ async function generateReport() {
           bullet('synchronisation courte entre les deux membres du binôme sur l’avancement Frontend/Backend et la levée des blocages d’intégration API.', 'Point de synchronisation régulier (Stand-up) :'),
           bullet('démonstration exécutable en fin de sprint (validation des interfaces par rôle, refonte ergonomique du Centre des Alertes, ajout de produit par le Vendeur) suivie d’ajustements immédiats.', 'Sprint Review & Rétrospective :'),
 
-          ...figureBlock('diag_uasz_01_agile_scrum.png', 'Figure 1 : Planification Agile Scrum et suivi Kanban du projet en 4 Sprints successifs.', 668, 220),
+          ...diagramCard({
+            num: '01',
+            title: 'Planification Agile Scrum & Flux Kanban en 4 Sprints (8 Semaines)',
+            fileName: 'uasz_diag_01_scrum_kanban.png',
+            caption: 'Figure 1 : Diagramme de planification Agile Scrum et progression incrémentale des 4 Sprints.',
+            goal: 'Visualiser le découpage temporel et incrémental du projet en quatre itérations cohérentes de deux semaines chacune.',
+            readingDesc: 'La chaîne séquentielle montre l’évolution maîtrisée : Sprint 1 (enquête à Ziguinchor, cahier des charges, modélisation UML & Prisma), Sprint 2 (API Express, authentification JWT, RBAC 6 rôles & multi-dépôts), Sprint 3 (caisse Vendeur ACID, ajout produit Vendeur, Centre des Alertes & Wave/OM) et Sprint 4 (6 interfaces dédiées, 26 tests Vitest & Cloud unifié).',
+            implDesc: 'Chaque fin de sprint a donné lieu à un incrément fonctionnel testé sur Git et présenté lors des séances de suivi avec M. NIANG.',
+            imgW: 668,
+            imgH: 236,
+          }),
 
           styledTable(
             ['Sprint', 'Durée', 'Objectifs du Backlog & Livrables validés', 'Statut'],
@@ -797,29 +906,106 @@ async function generateReport() {
             [9, 17, 38, 36]
           ),
 
+          pageBreak(),
+
           h2('2.6 Modélisation UML d’Analyse (Cas d’utilisation, Séquences, Activités, États-Transitions)'),
+          p('Conformément au canevas du Département Informatique de l’UASZ, nous présentons ci-dessous l’ensemble des sept diagrammes UML d’analyse en grand format haute lisibilité, accompagnés chacun d’une fiche d’explication détaillée.'),
 
-          h3('a) Diagramme Global des Cas d’Utilisation'),
-          p('Le diagramme de cas d’utilisation ci-dessous synthétise le périmètre fonctionnel complet de StockPro Ziguinchor et met en évidence le partage maîtrisé des fonctionnalités entre les six acteurs métiers, notamment l’ajout et la mise à jour de produits ouverts à l’Administrateur, au Gestionnaire de Stock et au Vendeur Comptoir.'),
-          ...figureBlock('diag_uasz_02_cas_utilisation.png', 'Figure 2 : Diagramme Global des Cas d’Utilisation UML (6 acteurs métiers & RBAC).', 668, 475),
+          ...diagramCard({
+            num: '02',
+            title: 'Diagramme Global des Cas d’Utilisation UML (6 Acteurs & RBAC)',
+            fileName: 'uasz_diag_02_cas_utilisation_global.png',
+            caption: 'Figure 2 : Diagramme Global des Cas d’Utilisation UML (les 6 acteurs métiers de StockPro Ziguinchor).',
+            goal: 'Cartographier l’ensemble des fonctionnalités de la plateforme et illustrer le cloisonnement des droits entre les six acteurs.',
+            readingDesc: 'À gauche figurent les 6 acteurs métiers (Administrateur, Gestionnaire Stock, Vendeur Comptoir, Gestionnaire Commandes, Fournisseur B2B, Client BTP). Les associations pleines relient chaque rôle à ses seuls cas autorisés ; la relation <<include>> formalise le passage par le module de paiement (Wave, Orange Money, Espèces) lors des ventes et commandes.',
+            implDesc: 'Traduit dans le code par ProtectedRoute (App.tsx) côté client et le middleware requireRole(...) côté API Express.',
+            imgW: 668,
+            imgH: 464,
+          }),
 
-          h3('b) Diagrammes de Séquence Système et Métier'),
-          p('Le premier diagramme de séquence détaille le déroulement d’une vente au comptoir initiée par le Vendeur : après vérification du solde disponible dans le dépôt, la déduction du stock et la création de l’écriture de mouvement sont encapsulées dans une transaction atomique suivie d’un contrôle immédiat du seuil d’alerte.'),
-          ...figureBlock('diag_uasz_03_seq_vente_caisse.png', 'Figure 3 : Diagramme de Séquence — Enregistrement d’une vente comptoir ACID et détection d’alerte.', 668, 428),
+          pageBreak(),
 
-          p('Le deuxième diagramme de séquence illustre l’ajout d’un nouveau produit par le Vendeur (ou le Gestionnaire) : le middleware d’authentification vérifie le jeton JWT, le garde RBAC valide l’appartenance au groupe autorisé (ADMIN, GESTIONNAIRE, VENDEUR), Zod contrôle les prix et désignations, puis Prisma crée l’article et initialise ses lignes de stock dans les dépôts.'),
-          ...figureBlock('diag_uasz_04_seq_ajout_produit_vendeur.png', 'Figure 4 : Diagramme de Séquence — Ajout sécurisé d’un produit au catalogue par le Vendeur.', 668, 408),
+          ...diagramCard({
+            num: '03',
+            title: 'Diagramme de Cas d’Utilisation Détaillé — Espace Vendeur Comptoir',
+            fileName: 'uasz_diag_03_uc_vendeur_detail.png',
+            caption: 'Figure 3 : Zoom sur le périmètre fonctionnel dédié au Vendeur Comptoir (Caisse & Ajout Produit).',
+            goal: 'Mettre en évidence de manière lisible et détaillée les prérogatives exactes accordées au profil VENDEUR.',
+            readingDesc: 'Le Vendeur Comptoir (vendeur@stockpro.sn) peut consulter la disponibilité multi-dépôts, ajouter directement un nouveau produit au catalogue, modifier une fiche/photo, générer une étiquette QR rayon, enregistrer une vente comptoir (incluant l’encaissement Wave/OM/Espèces et l’édition du reçu REC-XXXX) et répondre aux avis clients, sans jamais pouvoir supprimer un produit ni accéder à l’administration.',
+            implDesc: 'Implémenté via canAddProduct dans useAuth.tsx et l’ouverture de POST / PUT /api/produits au rôle VENDEUR.',
+            imgW: 668,
+            imgH: 328,
+          }),
 
-          p('Le troisième diagramme de séquence formalise le protocole de sécurité à l’enrôlement : toute demande d’accès publique crée un profil verrouillé jusqu’à validation explicite par l’Administrateur.'),
-          ...figureBlock('diag_uasz_05_seq_inscription_admin.png', 'Figure 5 : Diagramme de Séquence — Inscription publique et approbation par l’Administrateur.', 668, 398),
+          pageBreak(),
 
-          h3('c) Diagramme d’Activités'),
-          p('Le diagramme d’activités ci-dessous modélise l’enchaînement opérationnel complet au comptoir, intégrant les points de décision (existence préalable de l’article au catalogue, suffisance du stock physique et franchissement éventuel du seuil minimal déclenchant une alerte de réapprovisionnement).'),
-          ...figureBlock('diag_uasz_06_activites_vente_stock.png', 'Figure 6 : Diagramme d’Activités UML du processus métier de vente, contrôle de stock et alerte.', 540, 550),
+          ...diagramCard({
+            num: '04',
+            title: 'Diagramme de Séquence UML — Inscription & Validation Administrateur',
+            fileName: 'uasz_diag_04_seq_inscription_admin.png',
+            caption: 'Figure 4 : Diagramme de Séquence — Protocole d’enrôlement sécurisé et activation par l’Administrateur.',
+            goal: 'Démontrer comment la plateforme empêche toute intrusion non autorisée malgré l’existence d’un formulaire public d’inscription.',
+            readingDesc: 'Lorsqu’un candidat soumet son inscription sur /login (étapes 1–2), l’API chiffre son mot de passe avec Bcrypt (10 tours) et insère l’utilisateur avec actif = false (étape 3). Toute tentative de connexion avant approbation renvoie HTTP 403. Ce n’est qu’après l’appel PUT /api/utilisateurs/:id par l’Administrateur (étape 6) que le compte devient opérationnel.',
+            implDesc: 'Garanti par le contrôle strict if (!user.actif) return res.status(403) dans routes/auth.ts (validé par test d’intégration Vitest).',
+            imgW: 668,
+            imgH: 385,
+          }),
 
-          h3('d) Diagramme d’États-Transitions'),
-          p('Le diagramme d’états-transitions formalise le cycle de vie complet d’un Bon de Commande dans StockPro Ziguinchor, depuis sa création initiale en brouillon jusqu’à sa clôture comptable soldée, en prenant en compte les cas de réception logistique et de traitement d’éventuels litiges.'),
-          ...figureBlock('diag_uasz_07_etats_transitions.png', 'Figure 7 : Diagramme d’États-Transitions UML du cycle de vie d’un Bon de Commande.', 668, 272),
+          pageBreak(),
+
+          ...diagramCard({
+            num: '05',
+            title: 'Diagramme de Séquence UML — Ajout d’un Produit par le Vendeur',
+            fileName: 'uasz_diag_05_seq_ajout_produit_vendeur.png',
+            caption: 'Figure 5 : Diagramme de Séquence — Création sécurisée d’un nouvel article par le Vendeur Comptoir.',
+            goal: 'Détailler les échanges chronologiques entre le navigateur, les gardes de sécurité et la base Prisma lors de l’ajout d’un produit.',
+            readingDesc: 'Le Vendeur clique sur « + Nouveau Produit » et soumet le formulaire (étapes 1–2). Le garde JWT/RBAC vérifie l’appartenance à [ADMIN, GESTIONNAIRE, VENDEUR] : un client USER reçoit immédiatement HTTP 403 (fragment alt), tandis que la requête du Vendeur est validée par Zod, dotée d’un code EAN 604 unique, insérée dans Produit et initialisée dans StockDepot sur les 3 dépôts (étapes 5–11).',
+            implDesc: 'Testé automatiquement dans backend/tests/integration/produits.test.ts (retour HTTP 201 pour VENDEUR et HTTP 403 pour USER).',
+            imgW: 668,
+            imgH: 400,
+          }),
+
+          pageBreak(),
+
+          ...diagramCard({
+            num: '06',
+            title: 'Diagramme de Séquence UML — Vente Comptoir ACID & Alerte Seuil',
+            fileName: 'uasz_diag_06_seq_vente_caisse.png',
+            caption: 'Figure 6 : Diagramme de Séquence — Déduction atomique du stock en caisse et détection proactive de seuil.',
+            goal: 'Illustrer le mécanisme transactionnel garantissant zéro écart de stock et zéro stock négatif lors des ventes comptoir.',
+            readingDesc: 'À réception de la vente (étapes 1–4), le contrôleur compare la quantité demandée au solde réel du dépôt. Si le stock est insuffisant, la vente est refusée (HTTP 400). Sinon, un bloc prisma.$transaction exécute de façon indivisible la décrémentation de StockDepot et l’insertion du Mouvement SORTIE (étapes 7–9), puis AlerteService crée une alerte critique si le nouveau solde franchit stockMin (étapes 10–13).',
+            implDesc: 'Implémenté dans backend/src/routes/mouvements.ts et backend/src/services/alerteService.ts.',
+            imgW: 668,
+            imgH: 422,
+          }),
+
+          pageBreak(),
+
+          ...diagramCard({
+            num: '07',
+            title: 'Diagramme d’Activités UML — Processus Métier Vente, Stock & Alerte',
+            fileName: 'uasz_diag_07_activites_metier.png',
+            caption: 'Figure 7 : Diagramme d’Activités UML modélisant le workflow opérationnel complet au comptoir.',
+            goal: 'Représenter l’enchaînement logique des actions humaines et système ainsi que les trois losanges de décision métier.',
+            readingDesc: 'Le flux part de l’accueil du client au comptoir : (1) si l’article est nouveau, le vendeur crée sa fiche ; (2) le système vérifie la suffisance du stock (rejet immédiat en cas de rupture, ou encaissement Wave/OM/Espèces en cas de disponibilité) ; (3) après édition du reçu officiel, un test de seuil déclenche automatiquement une alerte de réapprovisionnement si nécessaire.',
+            implDesc: 'Orchestre de bout en bout les modules Produits, Ventes/Caisse, Mouvements et Centre des Alertes.',
+            imgW: 515,
+            imgH: 462,
+          }),
+
+          pageBreak(),
+
+          ...diagramCard({
+            num: '08',
+            title: 'Diagramme d’États-Transitions UML — Cycle de Vie d’un Bon de Commande',
+            fileName: 'uasz_diag_08_etats_transitions.png',
+            caption: 'Figure 8 : Diagramme d’États-Transitions UML d’un Bon de Commande fournisseur.',
+            goal: 'Formaliser tous les états légaux d’une commande d’approvisionnement et les événements déclenchant chaque transition.',
+            readingDesc: 'Créé à l’état BROUILLON, le bon passe à EN_ATTENTE lors de sa soumission (ou ANNULE en cas d’abandon), puis VALIDE après approbation, EN_PREPARATION côté fournisseur, et RECU à la livraison physique (déclenchant l’entrée automatique en stock). Enfin, le règlement Wave/OM le fait passer à SOLDE, avec prise en charge d’un état LITIGE en cas d’écart constaté.',
+            implDesc: 'Modélisé par l’énumération StatutCommande dans schema.prisma et contrôlé dans routes/commandes.ts.',
+            imgW: 668,
+            imgH: 252,
+          }),
 
           pageBreak(),
 
@@ -827,7 +1013,7 @@ async function generateReport() {
           // CHAPITRE 3 : CONCEPTION DU SYSTÈME — GÉNIE LOGICIEL
           // ───────────────────────────────────────────────────────────────────
           h1('3. Conception du système (Génie Logiciel)'),
-          h2('3.1 Architecture logicielle et patrons de conception (Design Patterns)'),
+          h2('3.1 Architecture logicielle 3-Tiers et patrons de conception (Design Patterns)'),
           p('Pour répondre aux critères de modularité, de testabilité et de portabilité Cloud, StockPro Ziguinchor adopte une architecture 3-Tiers structurée en couches strictes et s’appuie sur cinq patrons de conception éprouvés du Génie Logiciel :'),
           bullet('Séparation nette entre la présentation (composants React), le routage/contrôle HTTP (routes Express), la logique métier (services d’alertes, Wave, PDF) et l’accès aux données (Prisma ORM).', '1. Architecture en Couches (Layered / MVC REST) :'),
           bullet('Chaque requête entrante traverse séquentiellement les maillons Helmet -> CORS -> authenticateJWT -> requireRole(...) -> Validation Zod -> Contrôleur -> errorHandler global.', '2. Chaîne de Responsabilité (Middleware Chain of Responsibility) :'),
@@ -835,17 +1021,62 @@ async function generateReport() {
           bullet('Encapsulation interchangeable des modes de règlement (Wave, Orange Money, Espèces) et des canaux de diffusion d’alertes (In-App, Email SMTP, SMS +221).', '4. Patron Stratégie (Strategy Pattern) :'),
           bullet('Distribution réactive de l’état d’authentification et des permissions métiers à travers toute l’arborescence React sans couplage fort entre composants.', '5. Context Provider & Custom Hooks (useAuth, useAlerts) :'),
 
+          ...diagramCard({
+            num: '09',
+            title: 'Architecture Logicielle 3-Tiers & Chaîne de Sécurité RBAC',
+            fileName: 'uasz_diag_09_architecture_3tiers.png',
+            caption: 'Figure 9 : Diagramme d’Architecture Logicielle 3-Tiers (Présentation React, Métier Express, Persistance Prisma).',
+            goal: 'Synthétiser le découpage en trois tiers indépendants et le pipeline de filtrage de sécurité traversé par chaque requête.',
+            readingDesc: 'Le Tier 1 (SPA React 18 + TypeScript) dialogue en HTTPS/JSON avec le Tier 2 où chaque appel franchit successivement Helmet, CORS, vérification JWT, contrôle RBAC des 6 rôles et validation Zod avant d’atteindre les services métiers, lesquels sollicitent le Tier 3 (Prisma ORM + SGBD relationnel SQLite/PostgreSQL).',
+            implDesc: 'Garantit une défense en profondeur : même un appel HTTP forgé hors navigateur est bloqué par le Tier 2.',
+            imgW: 668,
+            imgH: 263,
+          }),
+
+          pageBreak(),
+
           h2('3.2 Diagramme de Composants UML'),
-          p('Le diagramme de composants détaille l’assemblage modulaire des briques logicielles côté navigateur (AuthProvider, Dashboards spécialisés, Centre des Alertes, client Axios/TanStack Query) et côté serveur (middlewares de sécurité, contrôleurs REST, planificateur Cron d’alertes, moteur documentaire PDF/Excel, documentation Swagger et connecteur Prisma ORM).'),
-          ...figureBlock('diag_uasz_08_composants.png', 'Figure 8 : Diagramme de Composants UML de l’architecture Full-Stack StockPro Ziguinchor.', 668, 428),
+          ...diagramCard({
+            num: '10',
+            title: 'Diagramme de Composants UML (Architecture Modulaire Full-Stack)',
+            fileName: 'uasz_diag_10_composants.png',
+            caption: 'Figure 10 : Diagramme de Composants UML détaillant l’assemblage Frontend, Backend et Persistance.',
+            goal: 'Représenter les composants logiciels internes, leurs interfaces fournies/requises et leurs connecteurs techniques.',
+            readingDesc: 'Côté client, AuthProvider, les 6 Dashboards spécialisés et le Centre des Alertes s’appuient sur le client Axios/TanStack Query. Côté serveur, le répartiteur de middlewares alimente les contrôleurs REST qui orchestrent AlerteService (Cron), WaveService/PDFKit/ExcelJS, Swagger OpenAPI 3.0 et le connecteur transactionnel Prisma ORM.',
+            implDesc: 'Permet de faire évoluer ou remplacer un service (ex. passerelle SMS ou moteur PDF) sans impacter les autres composants.',
+            imgW: 668,
+            imgH: 418,
+          }),
+
+          pageBreak(),
 
           h2('3.3 Diagramme de Packages UML'),
-          p('Le diagramme de packages illustre l’organisation physique et logique des répertoires du projet ainsi que les dépendances unidirectionnelles propres entre les sous-systèmes frontend et backend.'),
-          ...figureBlock('diag_uasz_09_packages.png', 'Figure 9 : Diagramme de Packages UML illustrant la structuration modulaire du code source.', 668, 372),
+          ...diagramCard({
+            num: '11',
+            title: 'Diagramme de Packages UML (Structuration Modulaire du Code Source)',
+            fileName: 'uasz_diag_11_packages.png',
+            caption: 'Figure 11 : Diagramme de Packages UML illustrant l’organisation des répertoires frontend/src et backend/src.',
+            goal: 'Montrer l’organisation logique des dossiers du dépôt Git et le respect des dépendances unidirectionnelles propres.',
+            readingDesc: 'Le package frontend/src isole clairement pages/, components/, hooks/ et services/, tandis que backend/src sépare routes/, middlewares/, services/, config/prisma/ et tests/ (26 tests Vitest). Le couplage entre les deux sous-systèmes s’effectue exclusivement par contrat HTTP REST (/api/*).',
+            implDesc: 'Facilite la maintenance en binôme et l’exécution indépendante des tests unitaires et d’intégration.',
+            imgW: 668,
+            imgH: 350,
+          }),
+
+          pageBreak(),
 
           h2('3.4 Diagramme de Classes UML et Modèle Logique de Données (MLD)'),
-          p('Le diagramme de classes conceptuel formalise les entités persistantes du système, leurs attributs fortement typés et leurs associations (notamment la table porteuse de données StockDepot résolvant la multiplicité N:M entre Produit et Depot, et LigneCommande entre BonCommande et Produit).'),
-          ...figureBlock('diag_uasz_10_classes.png', 'Figure 10 : Diagramme de Classes UML conceptuel complet du système.', 668, 485),
+          ...diagramCard({
+            num: '12',
+            title: 'Diagramme de Classes UML Conceptuel Complet (11 Entités Métiers)',
+            fileName: 'uasz_diag_12_classes.png',
+            caption: 'Figure 12 : Diagramme de Classes UML conceptuel de la base de données StockPro Ziguinchor.',
+            goal: 'Formaliser la structure statique orientée objet des données persistantes, leurs types et leurs multiplicités.',
+            readingDesc: 'Articulé autour de la classe centrale Produit catégorisée par Famille (1..*), fournie par Fournisseur (1..*), surveillée par Alerte (1..*) et répartie dans les différents Depot via la classe-association StockDepot (quantite). User enregistre les Mouvement et traite les Litige, tandis que BonCommande agrège 1..* LigneCommande.',
+            implDesc: 'Traduit fidèlement dans backend/prisma/schema.prisma avec intégrité référentielle et index d’unicité.',
+            imgW: 668,
+            imgH: 448,
+          }),
 
           styledTable(
             ['Table Relationnelle', 'Clé Primaire (PK)', 'Clés Étrangères (FK)', 'Attributs métiers principaux & contraintes'],
@@ -866,13 +1097,35 @@ async function generateReport() {
             [18, 15, 25, 42]
           ),
 
+          pageBreak(),
+
           h2('3.5 Diagramme d’Objets UML'),
-          p('Pour concrétiser le diagramme de classes, le diagramme d’objets ci-dessous représente un instantané mémoire réel en cours d’exploitation à Ziguinchor : le vendeur Ousmane Fall (role = VENDEUR) vient d’enregistrer une sortie de 8 sacs de Ciment SOCOCIM 50 kg au Magasin Principal Escale, abaissant l’instance StockDepot à 12 unités (sous le seuil minimal fixé à 20), ce qui active immédiatement une instance Alerte de rupture imminente.'),
-          ...figureBlock('diag_uasz_11_objets.png', 'Figure 11 : Diagramme d’Objets UML illustrant une instance concrète de vente et d’alerte.', 668, 334),
+          ...diagramCard({
+            num: '13',
+            title: 'Diagramme d’Objets UML — Instance Concrète de Vente & Alerte à Ziguinchor',
+            fileName: 'uasz_diag_13_objets.png',
+            caption: 'Figure 13 : Diagramme d’Objets UML illustrant l’état réel des instances après une vente comptoir.',
+            goal: 'Illustrer par un exemple concret du terrain casamançais comment les instances des classes interagissent à l’exécution.',
+            readingDesc: 'L’objet vendeur1 (Ousmane Fall, role = VENDEUR) enregistre l’objet mouv88 (SORTIE de 8 sacs payée par Wave) sur l’objet prodCiment (Ciment SOCOCIM 50 kg, stockMin = 20). Le stock localisé au Magasin Escale (sdEscale) passe alors à quantite = 12, ce qui instancie immédiatement alerteCim (RUPTURE_IMMINENTE, active = true).',
+            implDesc: 'Correspond exactement aux données réelles observables sur le Tableau de Bord et le Centre des Alertes de l’application.',
+            imgW: 668,
+            imgH: 263,
+          }),
+
+          pageBreak(),
 
           h2('3.6 Diagramme de Déploiement Physique et Cloud Unifié'),
-          p('Le diagramme de déploiement présente l’architecture cible unifiée : le bundle statique React compilé et l’API Express + Prisma Linux (moteur rhel-openssl-3.0.x sous Node.js 22 / conteneur Docker) sont déployés au sein d’une même unité Cloud sécurisée en HTTPS TLS 1.3, accessible simultanément depuis les postes de direction, la caisse comptoir et les smartphones des clients ou fournisseurs.'),
-          ...figureBlock('diag_uasz_12_deploiement.png', 'Figure 12 : Diagramme de Déploiement UML de l’architecture Cloud Full-Stack unifiée.', 668, 403),
+          ...diagramCard({
+            num: '14',
+            title: 'Diagramme de Déploiement UML — Architecture Cloud Full-Stack Unifiée',
+            fileName: 'uasz_diag_14_deploiement.png',
+            caption: 'Figure 14 : Diagramme de Déploiement UML (Terminaux Ziguinchor, Cloud Node 22 / Docker & Opérateurs +221).',
+            goal: 'Décrire la topologie matérielle et Cloud de production éliminant toute dépendance à un poste local.',
+            readingDesc: 'Les trois catégories de terminaux clients (poste Direction, terminal Caisse Vendeur avec douchette EAN et smartphones 4G/Wi-Fi des clients/fournisseurs) accèdent en HTTPS TLS 1.3 au nœud Cloud unifié (Vercel Serverless Node 22 / conteneur Docker) hébergeant le bundle React CDN, l’API Express + Swagger et Prisma Linux, relié aux passerelles Wave, Orange Money et Email/SMS.',
+            implDesc: 'Configuré dans le dépôt via Dockerfile, render.yaml et scripts/build-vercel-output.js (runtime nodejs22.x).',
+            imgW: 668,
+            imgH: 307,
+          }),
 
           pageBreak(),
 
