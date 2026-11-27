@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const { execSync } = require('child_process');
 const JSZip = require('jszip');
 const {
   Document,
@@ -14,9 +15,9 @@ const {
   WidthType,
   ImageRun,
   PageBreak,
-  Header,
   Footer,
   PageNumber,
+  TableOfContents,
   BorderStyle,
   ShadingType,
   VerticalAlign,
@@ -28,9 +29,9 @@ const UASZ_LOGO_PATH = path.join(__dirname, 'temp_docx_extract', 'word', 'media'
 
 const OUTPUT_PATHS = [
   'C:\\Users\\user\\Desktop\\Rapport_Stage_UASZ_StockPro_Final.docx',
-  'C:\\Users\\user\\Desktop\\Rapport_Projet_UASZ_Conforme_Modele_Officiel.docx',
+  'C:\\Users\\user\\Desktop\\Rapport_Stage_UASZ_StockPro_Complet.docx',
   'C:\\Users\\user\\Downloads\\Rapport_Stage_UASZ_StockPro_Final.docx',
-  'C:\\Users\\user\\Downloads\\Rapport_Projet_UASZ_Conforme_Modele_Officiel.docx',
+  'C:\\Users\\user\\Downloads\\Rapport_Stage_UASZ_StockPro_Complet.docx',
   'C:\\Users\\user\\.gemini\\antigravity\\scratch\\stockpro-ziguinchor\\Rapport_Stage_UASZ_StockPro_Ziguinchor.docx',
   'C:\\Users\\user\\.gemini\\antigravity\\brain\\cb530461-57ab-4f21-a95a-a1bdd799d3dd\\Rapport_Stage_UASZ_StockPro_Final.docx',
 ];
@@ -578,41 +579,13 @@ async function buildDefinitiveUASZReport() {
             pageNumbers: { start: 1 },
           },
         },
-        headers: {
-          default: new Header({
-            children: [
-              new Paragraph({
-                alignment: AlignmentType.RIGHT,
-                border: { bottom: { color: '000000', space: 4, style: BorderStyle.SINGLE, size: 4 } },
-                children: [
-                  new TextRun({
-                    text: 'UASZ — Licence en Ingénierie Informatique | Projet opérationnel StockPro Ziguinchor (2025-2026)',
-                    italics: true,
-                    size: 21,
-                    color: COLOR_TEXT,
-                    font: FONT,
-                  }),
-                ],
-              }),
-            ],
-          }),
-        },
         footers: {
           default: new Footer({
             children: [
               new Paragraph({
                 alignment: AlignmentType.CENTER,
-                border: { top: { color: '000000', space: 4, style: BorderStyle.SINGLE, size: 4 } },
                 children: [
-                  new TextRun({
-                    text: 'Mame Diarra NDIAYE (202300449) & Mame Faty DIOP (202101544) — Encadrant : M. NIANG   |   Page ',
-                    size: 21,
-                    color: COLOR_TEXT,
-                    font: FONT,
-                  }),
-                  new TextRun({ children: [PageNumber.CURRENT], bold: true, size: 22, color: COLOR_TEXT, font: FONT }),
-                  new TextRun({ text: ' / ', size: 21, color: COLOR_TEXT, font: FONT }),
-                  new TextRun({ children: [PageNumber.TOTAL_PAGES], bold: true, size: 22, color: COLOR_TEXT, font: FONT }),
+                  new TextRun({ children: [PageNumber.CURRENT], size: 24, color: COLOR_TEXT, font: FONT }),
                 ],
               }),
             ],
@@ -673,20 +646,11 @@ async function buildDefinitiveUASZReport() {
 
           pageBreak(),
 
-          h1('Sommaire général du rapport'),
-          academicTable(
-            ['Partie / Chapitre', 'Contenu détaillé conforme au modèle officiel UASZ'],
-            [
-              ['Pages liminaires', 'Remerciements, Résumé technique, Glossaire et sigles, Sommaire'],
-              ['Introduction', 'Contexte casamançais, Problématique technique, Objectif GL, Annonce du plan en 4 axes'],
-              ['1. Gestion de projet et méthodologie', 'Contexte GL, Agile Scrum/Kanban (Diagramme 01 sur page dédiée), Qualité, Choix, Rôles du binôme'],
-              ['2. Spécification et Analyse des besoins', 'Recueil terrain, Besoins fonctionnels/non fonctionnels, 7 Diagrammes UML d’analyse (1 par page), User Stories, Contraintes'],
-              ['3. Conception du système (Génie Logiciel)', 'Architecture & Patterns, MLD et 6 Diagrammes GL sur pages dédiées (Architecture, Composants, Packages, Classes, Objets, Déploiement)'],
-              ['4. Implémentation et test fonctionnel', 'Outils, Algorithmes ACID, Gestion des exceptions, les 26 Captures HD (1 par page) et les 26 tests Vitest'],
-              ['5. Conclusion générale', 'Bilan, Difficultés rencontrées, Perspectives d’évolution et Bibliographie'],
-            ],
-            [34, 66]
-          ),
+          h1('Table des matières'),
+          new TableOfContents('Table des matières', {
+            hyperlink: true,
+            headingStyleRange: '1-3',
+          }),
 
           pageBreak(),
 
@@ -1460,11 +1424,43 @@ async function buildDefinitiveUASZReport() {
     ],
   });
 
-  // ── POST-TRAITEMENT OPENXML : LANGUE FRANÇAISE fr-FR PARTOUT & ZÉRO SOULIGNEMENT ROUGE WORD ──
+  // ── 1) CALCUL AUTOMATIQUE DES NUMÉROS DE PAGES DE LA TABLE DES MATIÈRES VIA WORD ──
+  const tempDocxPath = path.join(__dirname, 'temp_toc_update.docx');
   const rawBuffer = await Packer.toBuffer(doc);
-  const zip = await JSZip.loadAsync(rawBuffer);
+  fs.writeFileSync(tempDocxPath, rawBuffer);
 
-  for (const xmlPath of ['word/styles.xml', 'word/document.xml', 'word/header1.xml', 'word/footer1.xml']) {
+  try {
+    const psScript = path.join(__dirname, 'temp_update_toc.ps1');
+    fs.writeFileSync(
+      psScript,
+      [
+        '$ErrorActionPreference = "Stop"',
+        '$word = New-Object -ComObject Word.Application',
+        '$word.Visible = $false',
+        '$word.DisplayAlerts = 0',
+        `$doc = $word.Documents.Open("${tempDocxPath}")`,
+        '$doc.Repaginate()',
+        'foreach ($toc in $doc.TablesOfContents) { $toc.Update() }',
+        '$doc.Fields.Update() | Out-Null',
+        '$doc.Save()',
+        '$doc.Close()',
+        '$word.Quit()',
+      ].join('\r\n'),
+      'utf8'
+    );
+    execSync(`powershell -NoProfile -ExecutionPolicy Bypass -File "${psScript}"`, { stdio: 'pipe', timeout: 45000 });
+    fs.unlinkSync(psScript);
+    console.log('Table des matieres automatiquement calculee et numerotee par Microsoft Word !');
+  } catch (tocErr) {
+    console.warn('Info TOC auto-update:', tocErr.message);
+  }
+
+  // ── 2) POST-TRAITEMENT OPENXML : LANGUE FRANÇAISE fr-FR PARTOUT & ZÉRO SOULIGNEMENT ROUGE ──
+  const updatedRaw = fs.readFileSync(tempDocxPath);
+  if (fs.existsSync(tempDocxPath)) fs.unlinkSync(tempDocxPath);
+  const zip = await JSZip.loadAsync(updatedRaw);
+
+  for (const xmlPath of ['word/styles.xml', 'word/document.xml', 'word/footer1.xml']) {
     const file = zip.file(xmlPath);
     if (file) {
       let content = await file.async('string');
@@ -1482,6 +1478,7 @@ async function buildDefinitiveUASZReport() {
   const settingsFile = zip.file('word/settings.xml');
   if (settingsFile) {
     let settingsXml = await settingsFile.async('string');
+    settingsXml = settingsXml.replace(/<w:updateFields[^/]*\/>/g, '');
     if (!settingsXml.includes('hideSpellingErrors')) {
       settingsXml = settingsXml.replace(
         /<\/w:settings>/,
