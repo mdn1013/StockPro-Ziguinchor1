@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const JSZip = require('jszip');
 const {
   Document,
   Packer,
@@ -20,87 +21,85 @@ const {
   ShadingType,
   VerticalAlign,
   HeightRule,
-  PageNumberFormat,
 } = require('docx');
 
 const CAPTURES_DIR = 'C:\\Users\\user\\.gemini\\antigravity\\brain\\cb530461-57ab-4f21-a95a-a1bdd799d3dd\\captures';
 const UASZ_LOGO_PATH = path.join(__dirname, 'temp_docx_extract', 'word', 'media', 'image1.jpeg');
 
 const OUTPUT_PATHS = [
+  'C:\\Users\\user\\Desktop\\Rapport_Stage_UASZ_StockPro_Final.docx',
   'C:\\Users\\user\\Desktop\\Rapport_Projet_UASZ_Conforme_Modele_Officiel.docx',
+  'C:\\Users\\user\\Downloads\\Rapport_Stage_UASZ_StockPro_Final.docx',
   'C:\\Users\\user\\Downloads\\Rapport_Projet_UASZ_Conforme_Modele_Officiel.docx',
-  'C:\\Users\\user\\Desktop\\Rapport_UASZ_StockPro_Complet_Diagrammes_et_Captures.docx',
-  'C:\\Users\\user\\Downloads\\Rapport_UASZ_StockPro_Complet_Diagrammes_et_Captures.docx',
   'C:\\Users\\user\\.gemini\\antigravity\\scratch\\stockpro-ziguinchor\\Rapport_Stage_UASZ_StockPro_Ziguinchor.docx',
-  'C:\\Users\\user\\.gemini\\antigravity\\brain\\cb530461-57ab-4f21-a95a-a1bdd799d3dd\\Rapport_Projet_UASZ_Conforme_Modele_Officiel.docx',
+  'C:\\Users\\user\\.gemini\\antigravity\\brain\\cb530461-57ab-4f21-a95a-a1bdd799d3dd\\Rapport_Stage_UASZ_StockPro_Final.docx',
 ];
 
 // ═══════════════════════════════════════════════════════════════════════════
-// FORMAT OFFICIEL EXACT DU MODÈLE UASZ (Template_de_projet_tutore.docx)
-// Police : Times New Roman | Taille corps : 12 pt (sz=24) | Interligne : 1,5 (360)
-// Marges : 2,5 cm (1417 twips) | Couleur texte : Noir académique (#0F1115)
+// MODÈLE OFFICIEL UASZ — GRANDES ÉCRITURES LISIBLES (14 pt), ZÉRO ROUGE (fr-FR),
+// 1 PAGE DÉDIÉE PLEINE LARGEUR (650 px) POUR CHAQUE DIAGRAMME & CHAQUE CAPTURE
 // ═══════════════════════════════════════════════════════════════════════════
 
 const FONT = 'Times New Roman';
-const COLOR_TEXT = '0F1115';
+const COLOR_TEXT = '0F1115'; // Noir académique strict (aucune écriture rouge)
 
 function h1(text) {
   return new Paragraph({
-    children: [new TextRun({ text, bold: true, size: 28, color: COLOR_TEXT, font: FONT })],
+    children: [new TextRun({ text, bold: true, size: 36, color: COLOR_TEXT, font: FONT })],
     heading: HeadingLevel.HEADING_1,
-    spacing: { before: 240, after: 140, line: 360 },
+    spacing: { before: 240, after: 150, line: 340 },
     border: {
-      bottom: { color: '000000', space: 4, style: BorderStyle.SINGLE, size: 6 },
+      bottom: { color: '000000', space: 5, style: BorderStyle.SINGLE, size: 10 },
     },
   });
 }
 
 function h2(text) {
   return new Paragraph({
-    children: [new TextRun({ text, bold: true, size: 26, color: COLOR_TEXT, font: FONT })],
+    children: [new TextRun({ text, bold: true, size: 31, color: COLOR_TEXT, font: FONT })],
     heading: HeadingLevel.HEADING_2,
-    spacing: { before: 180, after: 90, line: 340 },
+    spacing: { before: 200, after: 100, line: 330 },
   });
 }
 
 function h3(text) {
   return new Paragraph({
-    children: [new TextRun({ text, bold: true, italics: true, size: 24, color: COLOR_TEXT, font: FONT })],
+    children: [new TextRun({ text, bold: true, size: 29, color: COLOR_TEXT, font: FONT })],
     heading: HeadingLevel.HEADING_3,
-    spacing: { before: 140, after: 70, line: 320 },
+    spacing: { before: 140, after: 90, line: 320 },
   });
 }
 
-function p(text, bold = false, lineSpacing = 360) {
+function p(text, bold = false, lineSpacing = 340) {
   return new Paragraph({
-    children: [new TextRun({ text, bold, size: 24, color: COLOR_TEXT, font: FONT })],
+    children: [new TextRun({ text, bold, size: 28, color: COLOR_TEXT, font: FONT })],
     alignment: AlignmentType.JUSTIFIED,
-    spacing: { after: 100, line: lineSpacing },
+    spacing: { after: 115, line: lineSpacing },
   });
 }
 
-function pLead(prefix, text, lineSpacing = 360) {
+function pLead(prefix, text, lineSpacing = 330) {
   return new Paragraph({
     children: [
-      new TextRun({ text: prefix + ' ', bold: true, size: 24, color: COLOR_TEXT, font: FONT }),
-      new TextRun({ text, size: 24, color: COLOR_TEXT, font: FONT }),
+      new TextRun({ text: prefix + ' ', bold: true, size: 28, color: COLOR_TEXT, font: FONT }),
+      new TextRun({ text, size: 28, color: COLOR_TEXT, font: FONT }),
     ],
     alignment: AlignmentType.JUSTIFIED,
-    spacing: { after: 100, line: lineSpacing },
+    spacing: { after: 110, line: lineSpacing },
   });
 }
 
-function bullet(text, boldPrefix = '', lineSpacing = 340) {
+function bullet(text, boldPrefix = '', lineSpacing = 325) {
   const children = [];
   if (boldPrefix) {
-    children.push(new TextRun({ text: boldPrefix + ' ', bold: true, size: 24, color: COLOR_TEXT, font: FONT }));
+    children.push(new TextRun({ text: boldPrefix + ' ', bold: true, size: 27, color: COLOR_TEXT, font: FONT }));
   }
-  children.push(new TextRun({ text, size: 24, color: COLOR_TEXT, font: FONT }));
+  children.push(new TextRun({ text, size: 27, color: COLOR_TEXT, font: FONT }));
   return new Paragraph({
     children,
     bullet: { level: 0 },
     alignment: AlignmentType.JUSTIFIED,
-    spacing: { after: 70, line: lineSpacing },
+    spacing: { after: 85, line: lineSpacing },
   });
 }
 
@@ -108,9 +107,9 @@ function pageBreak() {
   return new Paragraph({ children: [new PageBreak()] });
 }
 
-// Tableau académique sobre conforme aux mémoires UASZ (bordures noires fines, en-tête gris très clair)
-function academicTable(headers, rows, colWidthsPercent = null, fontSizeHalfPt = 21) {
-  const borderSpec = { style: BorderStyle.SINGLE, size: 4, color: '000000' };
+// Tableau académique à grandes écritures (12 pt - 12,5 pt) et filets noirs propres
+function academicTable(headers, rows, colWidthsPercent = null, fontSizeHalfPt = 24) {
+  const borderSpec = { style: BorderStyle.SINGLE, size: 6, color: '000000' };
   const cellBorders = { top: borderSpec, bottom: borderSpec, left: borderSpec, right: borderSpec };
 
   const tableRows = [
@@ -122,11 +121,11 @@ function academicTable(headers, rows, colWidthsPercent = null, fontSizeHalfPt = 
           shading: { fill: 'EAECEF', type: ShadingType.CLEAR, color: 'auto' },
           borders: cellBorders,
           verticalAlign: VerticalAlign.CENTER,
-          margins: { top: 70, bottom: 70, left: 90, right: 90 },
+          margins: { top: 95, bottom: 95, left: 105, right: 105 },
           children: [
             new Paragraph({
               alignment: AlignmentType.CENTER,
-              spacing: { line: 260 },
+              spacing: { line: 270 },
               children: [new TextRun({ text: h, bold: true, color: COLOR_TEXT, size: fontSizeHalfPt + 1, font: FONT })],
             }),
           ],
@@ -143,11 +142,11 @@ function academicTable(headers, rows, colWidthsPercent = null, fontSizeHalfPt = 
             width: colWidthsPercent ? { size: colWidthsPercent[cIdx], type: WidthType.PERCENTAGE } : undefined,
             borders: cellBorders,
             verticalAlign: VerticalAlign.CENTER,
-            margins: { top: 60, bottom: 60, left: 85, right: 85 },
+            margins: { top: 85, bottom: 85, left: 100, right: 100 },
             children: [
               new Paragraph({
                 alignment: AlignmentType.LEFT,
-                spacing: { line: 250 },
+                spacing: { line: 265 },
                 children: [
                   new TextRun({
                     text: String(cellText ?? ''),
@@ -168,88 +167,179 @@ function academicTable(headers, rows, colWidthsPercent = null, fontSizeHalfPt = 
   return new Table({
     width: { size: 100, type: WidthType.PERCENTAGE },
     rows: tableRows,
-    margins: { top: 80, bottom: 110 },
+    margins: { top: 90, bottom: 130 },
   });
 }
 
-function fig(fileName, caption, width = 575, height = 340) {
+// CHAQUE DIAGRAMME SUR SA PROPRE PAGE DÉDIÉE EN TRÈS GRAND FORMAT (650 px)
+function fullPageDiagram({ num, title, fileName, caption, goal, reading, impl, imgW = 650, imgH = 400 }) {
   const filePath = path.join(CAPTURES_DIR, fileName);
-  if (!fs.existsSync(filePath)) {
-    return [
-      new Paragraph({
-        alignment: AlignmentType.CENTER,
-        children: [new TextRun({ text: `[Figure : ${caption}]`, italics: true, size: 22, font: FONT })],
-      }),
-    ];
-  }
-  const imgBuffer = fs.readFileSync(filePath);
+  const borderSpec = { style: BorderStyle.SINGLE, size: 6, color: '000000' };
+  const imgBuffer = fs.existsSync(filePath) ? fs.readFileSync(filePath) : null;
+
   return [
-    new Paragraph({
-      alignment: AlignmentType.CENTER,
-      spacing: { before: 70, after: 40 },
-      children: [
-        new ImageRun({
-          data: imgBuffer,
-          type: 'png',
-          transformation: { width, height },
+    h3(`Diagramme ${num} — ${title}`),
+    new Table({
+      width: { size: 100, type: WidthType.PERCENTAGE },
+      rows: [
+        new TableRow({
+          children: [
+            new TableCell({
+              shading: { fill: 'FFFFFF', type: ShadingType.CLEAR, color: 'auto' },
+              borders: { top: borderSpec, bottom: borderSpec, left: borderSpec, right: borderSpec },
+              margins: { top: 55, bottom: 55, left: 55, right: 55 },
+              children: [
+                new Paragraph({
+                  alignment: AlignmentType.CENTER,
+                  children: imgBuffer
+                    ? [new ImageRun({ data: imgBuffer, type: 'png', transformation: { width: imgW, height: imgH } })]
+                    : [new TextRun({ text: caption, italics: true, size: 26, font: FONT })],
+                }),
+              ],
+            }),
+          ],
         }),
       ],
     }),
     new Paragraph({
       alignment: AlignmentType.CENTER,
-      spacing: { after: 100 },
-      children: [
-        new TextRun({
-          text: caption,
-          italics: true,
-          bold: true,
-          size: 21,
-          color: COLOR_TEXT,
-          font: FONT,
+      spacing: { before: 65, after: 110 },
+      children: [new TextRun({ text: caption, bold: true, italics: true, size: 25, color: COLOR_TEXT, font: FONT })],
+    }),
+    new Table({
+      width: { size: 100, type: WidthType.PERCENTAGE },
+      rows: [
+        new TableRow({
+          children: [
+            new TableCell({
+              shading: { fill: 'F8FAFC', type: ShadingType.CLEAR, color: 'auto' },
+              borders: {
+                top: borderSpec,
+                bottom: borderSpec,
+                left: { style: BorderStyle.SINGLE, size: 18, color: '14532D' },
+                right: borderSpec,
+              },
+              margins: { top: 100, bottom: 100, left: 130, right: 130 },
+              children: [
+                new Paragraph({
+                  alignment: AlignmentType.JUSTIFIED,
+                  spacing: { after: 75, line: 300 },
+                  children: [
+                    new TextRun({ text: '• Objectif du diagramme : ', bold: true, size: 26, color: COLOR_TEXT, font: FONT }),
+                    new TextRun({ text: goal, size: 26, color: COLOR_TEXT, font: FONT }),
+                  ],
+                }),
+                new Paragraph({
+                  alignment: AlignmentType.JUSTIFIED,
+                  spacing: { after: 75, line: 300 },
+                  children: [
+                    new TextRun({ text: '• Lecture détaillée : ', bold: true, size: 26, color: COLOR_TEXT, font: FONT }),
+                    new TextRun({ text: reading, size: 26, color: COLOR_TEXT, font: FONT }),
+                  ],
+                }),
+                new Paragraph({
+                  alignment: AlignmentType.JUSTIFIED,
+                  spacing: { after: 10, line: 300 },
+                  children: [
+                    new TextRun({ text: '• Implémentation dans StockPro : ', bold: true, size: 26, color: COLOR_TEXT, font: FONT }),
+                    new TextRun({ text: impl, size: 26, color: COLOR_TEXT, font: FONT }),
+                  ],
+                }),
+              ],
+            }),
+          ],
         }),
       ],
     }),
   ];
 }
 
-// Deux figures côte à côte sur 2 colonnes pour respecter strictement le quota de pages des chapitres tout en intégrant tous les diagrammes/captures clés
-function twoFigsRow(f1, cap1, w1, h1, f2, cap2, w2, h2) {
-  const p1 = path.join(CAPTURES_DIR, f1);
-  const p2 = path.join(CAPTURES_DIR, f2);
-  const noBorder = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' };
-  const borders = { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder };
+// CHAQUE CAPTURE D'INTERFACE SUR SA PROPRE PAGE DÉDIÉE EN TRÈS GRAND FORMAT (650 px)
+function fullPageCapture({ num, title, fileName, figNum, role, desc, tech, imgW = 650, imgH = 406 }) {
+  const filePath = path.join(CAPTURES_DIR, fileName);
+  const borderSpec = { style: BorderStyle.SINGLE, size: 6, color: '000000' };
+  const imgBuffer = fs.existsSync(filePath) ? fs.readFileSync(filePath) : null;
+  const caption = `Figure ${figNum} : ${title}`;
 
-  const makeCell = (fp, cap, w, h) =>
-    new TableCell({
-      width: { size: 50, type: WidthType.PERCENTAGE },
-      borders,
-      margins: { top: 40, bottom: 40, left: 40, right: 40 },
-      verticalAlign: VerticalAlign.TOP,
-      children: fs.existsSync(fp)
-        ? [
-            new Paragraph({
-              alignment: AlignmentType.CENTER,
-              spacing: { after: 35 },
-              children: [new ImageRun({ data: fs.readFileSync(fp), type: 'png', transformation: { width: w, height: h } })],
+  return [
+    h3(`Interface ${num} — ${title}`),
+    new Table({
+      width: { size: 100, type: WidthType.PERCENTAGE },
+      rows: [
+        new TableRow({
+          children: [
+            new TableCell({
+              shading: { fill: 'FFFFFF', type: ShadingType.CLEAR, color: 'auto' },
+              borders: { top: borderSpec, bottom: borderSpec, left: borderSpec, right: borderSpec },
+              margins: { top: 50, bottom: 50, left: 50, right: 50 },
+              children: [
+                new Paragraph({
+                  alignment: AlignmentType.CENTER,
+                  children: imgBuffer
+                    ? [new ImageRun({ data: imgBuffer, type: 'png', transformation: { width: imgW, height: imgH } })]
+                    : [new TextRun({ text: caption, italics: true, size: 26, font: FONT })],
+                }),
+              ],
             }),
-            new Paragraph({
-              alignment: AlignmentType.CENTER,
-              spacing: { line: 240 },
-              children: [new TextRun({ text: cap, italics: true, bold: true, size: 19, color: COLOR_TEXT, font: FONT })],
+          ],
+        }),
+      ],
+    }),
+    new Paragraph({
+      alignment: AlignmentType.CENTER,
+      spacing: { before: 65, after: 105 },
+      children: [new TextRun({ text: caption, bold: true, italics: true, size: 25, color: COLOR_TEXT, font: FONT })],
+    }),
+    new Table({
+      width: { size: 100, type: WidthType.PERCENTAGE },
+      rows: [
+        new TableRow({
+          children: [
+            new TableCell({
+              shading: { fill: 'F8FAFC', type: ShadingType.CLEAR, color: 'auto' },
+              borders: {
+                top: borderSpec,
+                bottom: borderSpec,
+                left: { style: BorderStyle.SINGLE, size: 18, color: '000000' },
+                right: borderSpec,
+              },
+              margins: { top: 100, bottom: 100, left: 130, right: 130 },
+              children: [
+                new Paragraph({
+                  alignment: AlignmentType.JUSTIFIED,
+                  spacing: { after: 75, line: 300 },
+                  children: [
+                    new TextRun({ text: '• Profil & Rôle métier : ', bold: true, size: 26, color: COLOR_TEXT, font: FONT }),
+                    new TextRun({ text: role, size: 26, color: COLOR_TEXT, font: FONT }),
+                  ],
+                }),
+                new Paragraph({
+                  alignment: AlignmentType.JUSTIFIED,
+                  spacing: { after: 75, line: 300 },
+                  children: [
+                    new TextRun({ text: '• Description visuelle & fonctionnelle : ', bold: true, size: 26, color: COLOR_TEXT, font: FONT }),
+                    new TextRun({ text: desc, size: 26, color: COLOR_TEXT, font: FONT }),
+                  ],
+                }),
+                new Paragraph({
+                  alignment: AlignmentType.JUSTIFIED,
+                  spacing: { after: 10, line: 300 },
+                  children: [
+                    new TextRun({ text: '• Fonctionnement technique & sécurité : ', bold: true, size: 26, color: COLOR_TEXT, font: FONT }),
+                    new TextRun({ text: tech, size: 26, color: COLOR_TEXT, font: FONT }),
+                  ],
+                }),
+              ],
             }),
-          ]
-        : [new Paragraph({ text: cap })],
-    });
-
-  return new Table({
-    width: { size: 100, type: WidthType.PERCENTAGE },
-    rows: [new TableRow({ children: [makeCell(p1, cap1, w1, h1), makeCell(p2, cap2, w2, h2)] })],
-    margins: { top: 60, bottom: 90 },
-  });
+          ],
+        }),
+      ],
+    }),
+  ];
 }
 
 function codeBlock(lines) {
-  const borderSpec = { style: BorderStyle.SINGLE, size: 4, color: '000000' };
+  const borderSpec = { style: BorderStyle.SINGLE, size: 6, color: '000000' };
   return new Table({
     width: { size: 100, type: WidthType.PERCENTAGE },
     rows: [
@@ -258,12 +348,12 @@ function codeBlock(lines) {
           new TableCell({
             shading: { fill: 'F8F9FA', type: ShadingType.CLEAR, color: 'auto' },
             borders: { top: borderSpec, bottom: borderSpec, left: borderSpec, right: borderSpec },
-            margins: { top: 80, bottom: 80, left: 110, right: 110 },
+            margins: { top: 100, bottom: 100, left: 125, right: 125 },
             children: lines.map(
               (line) =>
                 new Paragraph({
-                  spacing: { after: 20, line: 235 },
-                  children: [new TextRun({ text: line, font: 'Consolas', size: 19, color: COLOR_TEXT })],
+                  spacing: { after: 30, line: 260 },
+                  children: [new TextRun({ text: line, font: 'Consolas', size: 23, color: COLOR_TEXT, noProof: true })],
                 })
             ),
           }),
@@ -273,20 +363,9 @@ function codeBlock(lines) {
   });
 }
 
-// Bloc Annexe complet et ultra-lisible pour chacune des 26 interfaces
-function annexeInterface({ code, title, fileName, role, desc, tech, imgW = 565, imgH = 353 }) {
-  return [
-    h3(`${code} — ${title}`),
-    ...fig(fileName, `${code} : ${title}`, imgW, imgH),
-    pLead('Profil et rôle métier :', role, 310),
-    pLead('Description visuelle et fonctionnelle :', desc, 310),
-    pLead('Fonctionnement technique (API & Sécurité) :', tech, 310),
-  ];
-}
-
-async function buildExactUASZReport() {
+async function buildDefinitiveUASZReport() {
   const noBorder = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' };
-  const borderBlack = { style: BorderStyle.SINGLE, size: 4, color: '000000' };
+  const borderBlack = { style: BorderStyle.SINGLE, size: 6, color: '000000' };
 
   const logoPara = [];
   if (fs.existsSync(UASZ_LOGO_PATH)) {
@@ -298,27 +377,22 @@ async function buildExactUASZReport() {
           new ImageRun({
             data: fs.readFileSync(UASZ_LOGO_PATH),
             type: 'jpg',
-            transformation: { width: 124, height: 120 },
+            transformation: { width: 130, height: 125 },
           }),
         ],
       })
     );
   }
 
-  // Lignes vides exactes du tableau Membres du jury comme sur le modèle officiel UASZ
   const emptyJuryRow = () =>
     new TableRow({
-      height: { value: 490, rule: HeightRule.ATLEAST },
+      height: { value: 500, rule: HeightRule.ATLEAST },
       children: [0, 1, 2, 3].map(
         () =>
           new TableCell({
             width: { size: 25, type: WidthType.PERCENTAGE },
             borders: { top: borderBlack, bottom: borderBlack, left: borderBlack, right: borderBlack },
-            children: [
-              new Paragraph({
-                children: [new TextRun({ text: '', size: 24, font: FONT })],
-              }),
-            ],
+            children: [new Paragraph({ children: [new TextRun({ text: '', size: 24, font: FONT })] })],
           })
       ),
     });
@@ -327,18 +401,18 @@ async function buildExactUASZReport() {
     styles: {
       default: {
         document: {
-          run: { font: FONT, size: 24, color: COLOR_TEXT },
+          run: { font: FONT, size: 28, color: COLOR_TEXT },
         },
       },
     },
     sections: [
       // ═══════════════════════════════════════════════════════════════════════
-      // SECTION 1 : PAGE DE GARDE IDENTIQUE À 100 % AU MODÈLE UASZ FOURNI
+      // SECTION 1 : PAGE DE GARDE OFFICIELLE UASZ IDENTIQUE AU MODÈLE FOURNI
       // ═══════════════════════════════════════════════════════════════════════
       {
         properties: {
           page: {
-            margin: { top: 1250, right: 1417, bottom: 1150, left: 1417 },
+            margin: { top: 1180, right: 1200, bottom: 1100, left: 1200 },
           },
         },
         children: [
@@ -349,7 +423,7 @@ async function buildExactUASZReport() {
               new TextRun({
                 text: 'UNIVERSITE ASSANE SECK DE ZIGUINCHOR',
                 bold: true,
-                size: 38,
+                size: 40,
                 color: '00B050',
                 font: FONT,
               }),
@@ -385,7 +459,7 @@ async function buildExactUASZReport() {
           }),
           new Paragraph({
             alignment: AlignmentType.CENTER,
-            spacing: { after: 160, line: 280 },
+            spacing: { after: 150, line: 290 },
             children: [
               new TextRun({ text: 'Projet :  ', bold: true, size: 30, color: COLOR_TEXT, font: FONT }),
               new TextRun({
@@ -398,7 +472,6 @@ async function buildExactUASZReport() {
             ],
           }),
 
-          // Tableau 2 colonnes sans bordures (exactement comme le modèle UASZ)
           new Table({
             width: { size: 100, type: WidthType.PERCENTAGE },
             borders: {
@@ -417,18 +490,18 @@ async function buildExactUASZReport() {
                     borders: { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder },
                     children: [
                       new Paragraph({
-                        spacing: { line: 340, after: 20 },
-                        children: [new TextRun({ text: 'Présentés et soutenu par', bold: true, size: 24, color: COLOR_TEXT, font: FONT })],
+                        spacing: { line: 340, after: 25 },
+                        children: [new TextRun({ text: 'Présenté et soutenu par', bold: true, size: 25, color: COLOR_TEXT, font: FONT })],
                       }),
                       new Paragraph({
                         bullet: { level: 0 },
-                        spacing: { line: 340, after: 20 },
-                        children: [new TextRun({ text: '202300449  Mame Diarra NDIAYE', bold: true, size: 24, color: COLOR_TEXT, font: FONT })],
+                        spacing: { line: 340, after: 25 },
+                        children: [new TextRun({ text: '202300449  Mame Diarra NDIAYE', bold: true, size: 25, color: COLOR_TEXT, font: FONT })],
                       }),
                       new Paragraph({
                         bullet: { level: 0 },
                         spacing: { line: 340 },
-                        children: [new TextRun({ text: '202101544  Mame Faty DIOP', bold: true, size: 24, color: COLOR_TEXT, font: FONT })],
+                        children: [new TextRun({ text: '202101544  Mame Faty DIOP', bold: true, size: 25, color: COLOR_TEXT, font: FONT })],
                       }),
                     ],
                   }),
@@ -438,13 +511,13 @@ async function buildExactUASZReport() {
                     children: [
                       new Paragraph({
                         alignment: AlignmentType.CENTER,
-                        spacing: { line: 340, after: 20 },
-                        children: [new TextRun({ text: 'Encadrant/Maître de stage', bold: true, size: 24, color: COLOR_TEXT, font: FONT })],
+                        spacing: { line: 340, after: 25 },
+                        children: [new TextRun({ text: 'Encadrant/Maître de stage', bold: true, size: 25, color: COLOR_TEXT, font: FONT })],
                       }),
                       new Paragraph({
                         alignment: AlignmentType.CENTER,
                         spacing: { line: 340 },
-                        children: [new TextRun({ text: 'M. NIANG', bold: true, size: 24, color: COLOR_TEXT, font: FONT })],
+                        children: [new TextRun({ text: 'M. NIANG', bold: true, size: 26, color: COLOR_TEXT, font: FONT })],
                       }),
                     ],
                   }),
@@ -454,11 +527,10 @@ async function buildExactUASZReport() {
           }),
 
           new Paragraph({
-            spacing: { before: 150, after: 60 },
-            children: [new TextRun({ text: 'Membres du jury :', bold: true, size: 24, color: COLOR_TEXT, font: FONT })],
+            spacing: { before: 140, after: 60 },
+            children: [new TextRun({ text: 'Membres du jury :', bold: true, size: 25, color: COLOR_TEXT, font: FONT })],
           }),
 
-          // Tableau Membres du jury à 4 colonnes noires et 5 lignes vierges identique au modèle
           new Table({
             width: { size: 100, type: WidthType.PERCENTAGE },
             rows: [
@@ -473,7 +545,7 @@ async function buildExactUASZReport() {
                       children: [
                         new Paragraph({
                           alignment: AlignmentType.CENTER,
-                          children: [new TextRun({ text: col, bold: true, size: 24, color: COLOR_TEXT, font: FONT })],
+                          children: [new TextRun({ text: col, bold: true, size: 25, color: COLOR_TEXT, font: FONT })],
                         }),
                       ],
                     })
@@ -489,20 +561,20 @@ async function buildExactUASZReport() {
 
           new Paragraph({
             alignment: AlignmentType.CENTER,
-            spacing: { before: 160 },
+            spacing: { before: 150 },
             children: [new TextRun({ text: 'Année universitaire : 2025-2026', bold: true, size: 28, color: COLOR_TEXT, font: FONT })],
           }),
         ],
       },
 
       // ═══════════════════════════════════════════════════════════════════════
-      // SECTION 2 : CORPS DU RAPPORT (RESPECT STRICT DU MODÈLE & DU NOMBRE DE PAGES)
-      // Marges : 2,5 cm (1417 twips) | Police : Times New Roman 12 pt | Interligne 1,5
+      // SECTION 2 : CORPS DU RAPPORT — GRANDES ÉCRITURES (14 pt), PLEINE LARGEUR
+      // 1 DIAGRAMME PAR PAGE + 1 CAPTURE PAR PAGE, ZÉRO ÉCRITURE ROUGE
       // ═══════════════════════════════════════════════════════════════════════
       {
         properties: {
           page: {
-            margin: { top: 1417, right: 1417, bottom: 1417, left: 1417 },
+            margin: { top: 920, right: 860, bottom: 920, left: 860 },
             pageNumbers: { start: 1 },
           },
         },
@@ -511,13 +583,13 @@ async function buildExactUASZReport() {
             children: [
               new Paragraph({
                 alignment: AlignmentType.RIGHT,
-                border: { bottom: { color: '94A3B8', space: 3, style: BorderStyle.SINGLE, size: 4 } },
+                border: { bottom: { color: '000000', space: 4, style: BorderStyle.SINGLE, size: 4 } },
                 children: [
                   new TextRun({
                     text: 'UASZ — Licence en Ingénierie Informatique | Projet opérationnel StockPro Ziguinchor (2025-2026)',
                     italics: true,
-                    size: 19,
-                    color: '334155',
+                    size: 21,
+                    color: COLOR_TEXT,
                     font: FONT,
                   }),
                 ],
@@ -530,17 +602,17 @@ async function buildExactUASZReport() {
             children: [
               new Paragraph({
                 alignment: AlignmentType.CENTER,
-                border: { top: { color: '94A3B8', space: 3, style: BorderStyle.SINGLE, size: 4 } },
+                border: { top: { color: '000000', space: 4, style: BorderStyle.SINGLE, size: 4 } },
                 children: [
                   new TextRun({
                     text: 'Mame Diarra NDIAYE (202300449) & Mame Faty DIOP (202101544) — Encadrant : M. NIANG   |   Page ',
-                    size: 19,
+                    size: 21,
                     color: COLOR_TEXT,
                     font: FONT,
                   }),
-                  new TextRun({ children: [PageNumber.CURRENT], bold: true, size: 20, color: COLOR_TEXT, font: FONT }),
-                  new TextRun({ text: ' sur ', size: 19, color: COLOR_TEXT, font: FONT }),
-                  new TextRun({ children: [PageNumber.TOTAL_PAGES], bold: true, size: 20, color: COLOR_TEXT, font: FONT }),
+                  new TextRun({ children: [PageNumber.CURRENT], bold: true, size: 22, color: COLOR_TEXT, font: FONT }),
+                  new TextRun({ text: ' / ', size: 21, color: COLOR_TEXT, font: FONT }),
+                  new TextRun({ children: [PageNumber.TOTAL_PAGES], bold: true, size: 22, color: COLOR_TEXT, font: FONT }),
                 ],
               }),
             ],
@@ -548,7 +620,7 @@ async function buildExactUASZReport() {
         },
         children: [
           // ───────────────────────────────────────────────────────────────────
-          // REMERCIEMENTS (1 PAGE MAX — STRICTEMENT 1 PAGE)
+          // REMERCIEMENTS (1 PAGE)
           // ───────────────────────────────────────────────────────────────────
           h1('Remerciements'),
           p('Au terme de ce projet opérationnel réalisé en vue de l’obtention de la Licence en Ingénierie Informatique à l’Université Assane Seck de Ziguinchor (UASZ), nous tenons à exprimer notre profonde gratitude à toutes les personnes qui ont contribué à la réussite de ce travail.'),
@@ -561,682 +633,879 @@ async function buildExactUASZReport() {
           pageBreak(),
 
           // ───────────────────────────────────────────────────────────────────
-          // RÉSUMÉ TECHNIQUE (1 PAGE MAX — STRICTEMENT 1 PAGE)
+          // RÉSUMÉ TECHNIQUE (1 PAGE)
           // ───────────────────────────────────────────────────────────────────
           h1('Résumé technique'),
-          pLead('Contexte :', 'À Ziguinchor et en Casamance, l’essor rapide des chantiers de Bâtiment et Travaux Publics (BTP) intensifie l’activité des quincailleries réparties entre un magasin principal de vente au comptoir et plusieurs dépôts périphériques de stockage. La gestion traditionnelle sur cahiers ou feuilles isolées provoque des ruptures imprévues sur les matériaux critiques (ciment, fers à béton, PVC), des pertes par péremption (peintures, colles), des écarts de caisse et une absence de séparation des accès informatiques.'),
-          pLead('Mission principale :', 'Concevoir, développer, tester et déployer la plateforme web Full-Stack « StockPro Ziguinchor ». L’application offre six interfaces métiers strictement différenciées (Administrateur, Gestionnaire de Stock, Vendeur Comptoir, Gestionnaire des Commandes, Fournisseur Partenaire et Client BTP), permet l’ajout collaboratif de nouveaux produits (y compris par le Vendeur Comptoir), garantit la déduction atomique des stocks en caisse, intègre un Centre des Alertes proactif (seuils et péremptions), génère des étiquettes QR Code / PDF / Excel et prend en charge les paiements mobiles Wave et Orange Money.'),
-          pLead('Stack technique :', 'Frontend SPA en React 18, TypeScript 5, Vite 5, TanStack React Query v5, Recharts et Lucide React. Backend RESTful en Node.js, Express.js, TypeScript, Prisma ORM (transactions ACID sur SQLite 3 / PostgreSQL), sécurité JWT + Bcrypt + Helmet + validation Zod, documentation Swagger OpenAPI 3.0, tests automatisés Vitest & Supertest (26/26 tests réussis) et déploiement Cloud unifié (Vercel Serverless Node 22 & Docker).'),
-          pLead('Méthode de gestion de projet :', 'Démarche Agile hybride Scrum / Kanban structurée en quatre sprints de deux semaines (8 semaines), ponctuée de revues régulières avec l’encadrant, gestion de versions Git sur dépôt distant et répartition complémentaire des modules au sein du binôme.'),
+          pLead('Contexte :', 'À Ziguinchor et en Casamance, l’essor rapide des chantiers de Bâtiment et Travaux Publics (BTP) intensifie l’activité des quincailleries réparties entre un magasin principal de vente au comptoir et plusieurs dépôts périphériques de stockage. La gestion traditionnelle sur cahiers ou feuilles isolées provoque des ruptures imprévues sur les matériaux critiques (ciment, fers à béton, tuyaux PVC), des pertes par péremption (peintures, colles), des écarts de caisse et une absence de séparation des accès informatiques.'),
+          pLead('Mission principale :', 'Concevoir, développer, tester et déployer la plateforme web Full-Stack « StockPro Ziguinchor ». L’application offre six interfaces métiers strictement différenciées (Administrateur, Gestionnaire de Stock, Vendeur Comptoir, Gestionnaire des Commandes, Fournisseur Partenaire et Client BTP), permet l’ajout collaboratif de nouveaux produits (y compris par le Vendeur Comptoir), garantit la déduction atomique des stocks en caisse, intègre un Centre des Alertes proactif, génère des étiquettes QR Code / PDF / Excel et prend en charge les paiements mobiles Wave et Orange Money.'),
+          pLead('Stack technique :', 'Application monopage React 18, TypeScript 5, Vite 5, TanStack React Query v5, Recharts et Lucide React côté présentation ; API RESTful Node.js, Express.js, TypeScript, Prisma ORM (transactions ACID sur SQLite 3 / PostgreSQL), sécurité JWT + Bcrypt + Helmet + Zod, documentation OpenAPI 3.0 (Swagger), suite de 26 tests automatisés Vitest & Supertest et déploiement Cloud unifié (Vercel Node 22 & Docker).'),
+          pLead('Méthode de gestion de projet :', 'Conduite Agile hybride Scrum / Kanban structurée en quatre sprints de deux semaines (8 semaines), jalonnée de revues régulières avec notre encadrant M. NIANG et d’un suivi de versions sur dépôt Git.'),
           pLead('Mots-clés :', 'Génie Logiciel, Gestion de Stock Multi-Dépôts, Quincaillerie, RBAC 6 Rôles, Transactions ACID, Alertes Proactives, React 18, TypeScript, Express, Prisma ORM, Vitest, Ziguinchor.'),
 
           pageBreak(),
 
           // ───────────────────────────────────────────────────────────────────
-          // GLOSSAIRE ET SIGLES (1 PAGE)
+          // GLOSSAIRE ET SIGLES + SOMMAIRE
           // ───────────────────────────────────────────────────────────────────
           h1('Glossaire et sigles'),
           academicTable(
-            ['Sigle / Terme', 'Signification et rôle dans le projet'],
+            ['Sigle / Terme', 'Signification et définition dans le projet'],
             [
-              ['ACID', 'Atomicité, Cohérence, Isolation, Durabilité — Garantie transactionnelle empêchant tout stock négatif ou corrompu.'],
-              ['API REST', 'Application Programming Interface RESTful — Architecture d’échange HTTP/JSON normalisée entre React et Express.'],
+              ['ACID', 'Atomicité, Cohérence, Isolation, Durabilité — Garantie transactionnelle empêchant tout stock négatif ou incohérent.'],
+              ['API REST', 'Interface de programmation applicative RESTful échangeant des ressources JSON normalisées sur HTTPS.'],
               ['BTP', 'Bâtiment et Travaux Publics — Secteur d’activité principal des clients et partenaires de la quincaillerie.'],
-              ['CI/CD', 'Intégration Continue / Déploiement Continu — Chaîne automatisée de build, tests Vitest et mise en production Cloud.'],
-              ['EAN-13', 'Standard international de code-barres commercial identifiant chaque article de quincaillerie (préfixe 604 au Sénégal).'],
-              ['FCFA (XOF)', 'Franc de la Communauté Financière Africaine — Devise de valorisation des stocks, commandes et ventes.'],
-              ['GL', 'Génie Logiciel — Ensemble des méthodes, patrons et normes d’ingénierie appliqués à la conception du logiciel.'],
-              ['JWT', 'JSON Web Token (RFC 7519) — Jeton signé d’authentification sans état portant l’identifiant et le rôle de l’utilisateur.'],
-              ['KPI', 'Key Performance Indicator — Indicateur clé de performance affiché en temps réel sur les tableaux de bord.'],
-              ['MLD', 'Modèle Logique de Données — Schéma relationnel normalisé définissant les tables, clés primaires (PK) et étrangères (FK).'],
-              ['OM', 'Orange Money — Solution de paiement mobile opérée au Sénégal, intégrée aux côtés de Wave et des espèces.'],
-              ['OpenAPI / Swagger', 'Standard de documentation interactive exposant et testant les routes de l’API sur le portail /api-docs.'],
-              ['ORM', 'Object-Relational Mapping — Couche d’accès typée reliant TypeScript au SGBD relationnel via Prisma ORM.'],
-              ['RBAC', 'Role-Based Access Control — Contrôle d’accès basé sur les 6 rôles métiers côté interface et côté serveur.'],
-              ['SPA', 'Single Page Application — Application web monopage réactive évitant tout rechargement complet du navigateur.'],
+              ['EAN-13', 'Standard international de code-barres commercial identifiant chaque article (préfixe 604 au Sénégal).'],
+              ['FCFA (XOF)', 'Franc de la Communauté Financière Africaine — Devise monétaire des stocks, commandes et ventes.'],
+              ['GL', 'Génie Logiciel — Méthodes, architectures, modélisations UML et tests appliqués au projet.'],
+              ['JWT', 'JSON Web Token — Jeton signé d’authentification sans état portant l’identité et le rôle métier actif.'],
+              ['KPI', 'Key Performance Indicator — Indicateur clé de performance affiché sur les tableaux de bord.'],
+              ['MLD', 'Modèle Logique de Données — Schéma relationnel normalisé définissant les tables, clés primaires et étrangères.'],
+              ['OM', 'Orange Money — Solution de paiement mobile opérée au Sénégal, prise en charge aux côtés de Wave.'],
+              ['OpenAPI / Swagger', 'Spécification standardisée documentant et testant interactivement toutes les routes sur /api-docs.'],
+              ['ORM', 'Object-Relational Mapping — Couche d’accès fortement typée reliant TypeScript à la base via Prisma.'],
+              ['RBAC', 'Role-Based Access Control — Contrôle d’accès restreignant menus et routes selon les 6 profils métiers.'],
+              ['SPA', 'Single Page Application — Application web fluide chargée dynamiquement sans rechargement de page.'],
               ['UASZ', 'Université Assane Seck de Ziguinchor.'],
-              ['UML', 'Unified Modeling Language — Langage normalisé de modélisation graphique orientée objet (14 diagrammes réalisés).'],
+              ['UML', 'Unified Modeling Language — Langage normalisé de modélisation graphique orientée objet (14 diagrammes).'],
             ],
-            [22, 78],
-            20
+            [24, 76]
           ),
 
           pageBreak(),
 
-          // ───────────────────────────────────────────────────────────────────
-          // SOMMAIRE SYNTHÉTIQUE CONFORME AU MODÈLE
-          // ───────────────────────────────────────────────────────────────────
-          h1('Sommaire'),
+          h1('Sommaire général du rapport'),
           academicTable(
-            ['Section / Chapitre', 'Intitulé réglementaire (Canevas UASZ)', 'Quota modèle'],
+            ['Partie / Chapitre', 'Contenu détaillé conforme au modèle officiel UASZ'],
             [
-              ['Liminaire', 'Remerciements, Résumé technique, Glossaire et sigles', '1 p. + 1 p. + 1 p.'],
-              ['Introduction', 'Contexte, Problématique technique, Objectif GL, Annonce du plan', '1 – 2 pages'],
-              ['Chapitre 1', 'Gestion de projet et approche méthodologique (Scrum/Kanban, Qualité, Choix, Rôles)', '1 – 3 pages'],
-              ['Chapitre 2', 'Spécification et Analyse des besoins — Cahier des charges & 7 Diagrammes UML', '2 – 6 pages'],
-              ['Chapitre 3', 'Conception du système (Architecture, Patterns, 6 Diagrammes GL & MLD)', '2 – 5 pages'],
-              ['Chapitre 4', 'Implémentation et test fonctionnel (Outils, Solution, Algorithme, Exceptions, Tests)', '2 – 5 pages'],
-              ['Conclusion', 'Bilan, Difficultés rencontrées, Perspectives et Bibliographie', '1 – 2 pages'],
-              ['Annexe A', 'Catalogue visuel complet et explications détaillées des 26 captures d’interfaces', 'Hors quota (Complet)'],
+              ['Pages liminaires', 'Remerciements, Résumé technique, Glossaire et sigles, Sommaire'],
+              ['Introduction', 'Contexte casamançais, Problématique technique, Objectif GL, Annonce du plan en 4 axes'],
+              ['1. Gestion de projet et méthodologie', 'Contexte GL, Agile Scrum/Kanban (Diagramme 01 sur page dédiée), Qualité, Choix, Rôles du binôme'],
+              ['2. Spécification et Analyse des besoins', 'Recueil terrain, Besoins fonctionnels/non fonctionnels, 7 Diagrammes UML d’analyse (1 par page), User Stories, Contraintes'],
+              ['3. Conception du système (Génie Logiciel)', 'Architecture & Patterns, MLD et 6 Diagrammes GL sur pages dédiées (Architecture, Composants, Packages, Classes, Objets, Déploiement)'],
+              ['4. Implémentation et test fonctionnel', 'Outils, Algorithmes ACID, Gestion des exceptions, les 26 Captures HD (1 par page) et les 26 tests Vitest'],
+              ['5. Conclusion générale', 'Bilan, Difficultés rencontrées, Perspectives d’évolution et Bibliographie'],
             ],
-            [18, 62, 20],
-            21
+            [34, 66]
           ),
 
           pageBreak(),
 
           // ───────────────────────────────────────────────────────────────────
-          // INTRODUCTION (1 - 2 PAGES -> CALIBRÉE SUR ~1,6 PAGE)
+          // INTRODUCTION
           // ───────────────────────────────────────────────────────────────────
           h1('Introduction'),
           h2('1. Contexte du projet'),
-          p('Carrefour économique majeur du sud du Sénégal, la ville de Ziguinchor connaît une expansion soutenue des chantiers résidentiels, commerciaux et d’infrastructures publiques. Dans cet environnement, les quincailleries générales assurent l’approvisionnement quotidien des entrepreneurs de BTP, artisans maçons, plombiers, peintres, électriciens et particuliers en matériaux essentiels. Or, l’organisation physique d’une quincaillerie casamançaise repose généralement sur plusieurs sites distants : un magasin principal de vente au comptoir au centre-ville (quartier Escale) et un ou plusieurs entrepôts de stockage de gros en périphérie (zones de Boutout et du marché Tilène). Malgré l’importance des volumes financiers traités, le suivi des stocks et des ventes demeure majoritairement manuel sur des registres papier ou des feuilles de calcul isolées.'),
+          p('Carrefour économique majeur de la Casamance, la ville de Ziguinchor connaît une expansion soutenue des chantiers résidentiels, commerciaux et d’infrastructures publiques. Au cœur de cet écosystème, les quincailleries générales assurent l’approvisionnement quotidien des entrepreneurs de BTP, maçons, plombiers, peintres, électriciens et ménages. Sur le terrain, une quincaillerie s’appuie généralement sur plusieurs sites complémentaires : un magasin principal de vente au comptoir en centre-ville (quartier Escale) et un ou plusieurs dépôts de stockage massif en périphérie (zones de Boutout et du marché Tilène). Toutefois, la gestion des stocks et des ventes demeure très souvent assurée manuellement sur des carnets papier ou des feuilles de calcul isolées.'),
 
           h2('2. Problématique technique'),
-          p('Cette absence de système d’information centralisé et transactionnel engendre des dysfonctionnements critiques : écarts permanents entre le stock théorique et le stock réel en dépôt, ruptures brutales sur les articles à forte rotation, pertes financières dues à la péremption non anticipée des produits chimiques (peintures, colles, adjuvants), lenteur de facturation au comptoir et absence totale d’isolation des accès entre l’administrateur, le magasinier, le vendeur, les fournisseurs et les clients.'),
-          p('La problématique technique centrale de ce projet s’énonce donc ainsi : « Comment concevoir, sécuriser et déployer une plateforme web multi-dépôts offrant à chaque acteur métier sa propre interface dédiée, tout en garantissant l’atomicité temps réel des mouvements de stock, l’ajout collaboratif de produits, la détection proactive des alertes et l’intégration des paiements mobiles locaux ? »', true),
+          p('Cette gestion fragmentée entraîne des dysfonctionnements techniques et financiers majeurs : écarts permanents entre le stock théorique et le stock physique réel, ruptures brutales sur les matériaux à forte rotation (ciment SOCOCIM 50 kg, fers à béton, tuyaux PVC), pertes financières liées au dépassement des dates de péremption (peintures, colles), lenteur de facturation au comptoir et absence totale d’isolation des droits informatiques entre employés, fournisseurs et clients.'),
+          p('La problématique technique centrale à laquelle répond ce projet s’énonce ainsi : « Comment concevoir, sécuriser et déployer une plateforme web multi-dépôts offrant à chaque acteur métier sa propre interface dédiée, tout en garantissant l’atomicité temps réel des mouvements de stock, l’ajout collaboratif de produits, la détection proactive des alertes et l’intégration des paiements mobiles locaux ? »', true),
 
           h2('3. Objectif du rapport'),
-          p('L’objectif de ce rapport est d’exposer avec rigueur comment nous avons appliqué les bonnes pratiques du Génie Logiciel tout au long du cycle de développement de la solution « StockPro Ziguinchor » : ingénierie des exigences ancrée sur le terrain, modélisation UML complète (14 diagrammes couvrant l’analyse et la conception), architecture logicielle 3-Tiers fortement typée en TypeScript, sécurité par rôles (RBAC), assurance qualité par tests automatisés (26 tests unitaires et d’intégration) et déploiement Cloud unifié.'),
+          p('L’objectif du présent rapport est de démontrer comment nous avons appliqué de bout en bout les bonnes pratiques du Génie Logiciel pour concevoir, réaliser et valider « StockPro Ziguinchor » : analyse rigoureuse des exigences, modélisation UML complète en 14 diagrammes normalisés, architecture 3-Tiers en TypeScript, contrôle d’accès RBAC à six profils distincts, validation automatisée par 26 tests unitaires et d’intégration (Vitest / Supertest) et déploiement Cloud unifié.'),
 
           h2('4. Annonce du plan'),
-          p('Afin de répondre méthodiquement à cette problématique, le présent document s’articule autour de quatre parties principales suivies d’une conclusion générale et d’une annexe visuelle exhaustive :'),
-          bullet('présente le contexte d’ingénierie, la conduite de projet Agile Scrum/Kanban, les exigences qualité, la justification des choix techniques et la répartition des rôles au sein du binôme.', '(1) Environnement et approche méthodologique (Chapitre 1) :'),
-          bullet('formalise le recueil des besoins, les exigences fonctionnelles et non fonctionnelles, les diagrammes UML d’analyse, les User Stories et les contraintes techniques.', '(2) Méthodes et spécification des besoins (Chapitre 2) :'),
-          bullet('détaille l’architecture logicielle, les Design Patterns retenus ainsi que l’ensemble des diagrammes UML de conception Génie Logiciel et le modèle relationnel.', '(3) Réalisation conceptuelle du système (Chapitre 3) :'),
-          bullet('expose les outils déployés, le développement des espaces métiers, les algorithmes critiques, la gestion des exceptions et la validation par tests automatisés et fonctionnels, complétés en Annexe A par les 26 captures expliquées de toutes les interfaces.', '(4) Implémentation et résultats de tests (Chapitre 4 & Annexe A) :'),
+          bullet('présente le contexte Génie Logiciel, la méthodologie Agile Scrum/Kanban, l’assurance qualité, la justification des choix techniques et la répartition des rôles entre les deux étudiantes.', '(1) Environnement et gestion de projet (Chapitre 1) :'),
+          bullet('expose le cahier des charges, les besoins fonctionnels et non fonctionnels, les sept diagrammes UML d’analyse (chacun sur sa page dédiée), les User Stories et les contraintes.', '(2) Méthodes et spécification des besoins (Chapitre 2) :'),
+          bullet('détaille l’architecture logicielle, les Design Patterns, le Modèle Logique de Données et les six diagrammes UML de conception Génie Logiciel (chacun sur sa page dédiée).', '(3) Réalisation conceptuelle du système (Chapitre 3) :'),
+          bullet('présente les outils, les algorithmes transactionnels, la gestion des exceptions, l’intégralité des 26 interfaces expliquées en pleine page ainsi que les résultats des tests.', '(4) Implémentation et résultats de validation (Chapitre 4) :'),
 
           pageBreak(),
 
           // ───────────────────────────────────────────────────────────────────
-          // CHAPITRE 1 : GESTION DE PROJET ET APPROCHE MÉTHODOLOGIQUE (1-3 PAGES -> ~2,7 PAGES)
+          // CHAPITRE 1 : GESTION DE PROJET ET APPROCHE MÉTHODOLOGIQUE
           // ───────────────────────────────────────────────────────────────────
           h1('1. Gestion de projet et approche méthodologique'),
           h2('1.1 Contexte technique du projet en Génie Logiciel'),
-          p('Le développement d’un progiciel de gestion de stock multi-dépôts et d’encaissement relève des systèmes d’information critiques : deux ventes simultanées sur un stock restreint ne doivent jamais produire un solde négatif, et un client ou un vendeur ne doit jamais pouvoir exécuter des opérations d’administration réservées à la direction. Ce contexte impose l’application stricte des principes du Génie Logiciel : atomicité transactionnelle (ACID), typage statique de bout en bout, séparation des couches et tests de non-régression automatisés.'),
+          p('Un système de gestion des stocks multi-dépôts et d’encaissement comptoir constitue une application critique : deux ventes simultanées ne doivent jamais engendrer un stock négatif, et chaque utilisateur ne doit voir et manipuler que les ressources autorisées par sa fonction. Ce projet exigeait donc une rigueur d’ingénierie fondée sur l’atomicité transactionnelle (ACID), le typage statique strict et l’automatisation des tests.'),
 
-          h2('1.2 Méthodologie : Agile (Scrum/Kanban), rituels et gestion de backlog'),
-          p('Nous avons piloté le projet selon une approche Agile combinant Scrum (cadence itérative en 4 Sprints de deux semaines) et un tableau Kanban (colonnes À faire, En cours, En validation, Terminé). Chaque itération a respecté trois rituels : Sprint Planning (sélection et estimation des User Stories prioritaires du Product Backlog), point de synchronisation quotidien au sein du binôme, et Sprint Review avec démonstration fonctionnelle auprès de notre encadrant M. NIANG.'),
-
-          ...fig('uasz_diag_01_scrum_kanban.png', 'Figure 1 : Planification Agile Scrum et progression incrémentale des 4 Sprints (8 semaines).', 565, 198),
+          h2('1.2 Méthodologie : Agile (Scrum / Kanban), rituels et gestion de backlog'),
+          p('Pour livrer incrémentalement une solution opérationnelle tout en intégrant rapidement les orientations de M. NIANG, nous avons adopté une démarche Agile combinant Scrum (4 Sprints de deux semaines) et un tableau Kanban (colonnes À faire, En cours, En validation, Terminé). Nos rituels ont compris le Sprint Planning en début de quinzaine, un point de synchronisation régulier au sein du binôme et une revue de démonstration exécutable en fin de chaque sprint.'),
 
           academicTable(
-            ['Sprint', 'Période', 'Contenu du Sprint Backlog et livrables validés'],
+            ['Sprint', 'Durée', 'Objectifs du Backlog et livrables validés'],
             [
-              ['Sprint 1', 'Sem. 1 – 2', 'Enquête terrain à Ziguinchor, cahier des charges, modélisation UML complète et schéma relationnel Prisma.'],
-              ['Sprint 2', 'Sem. 3 – 4', 'API REST Express, authentification JWT/Bcrypt, contrôle RBAC 6 rôles, gestion multi-dépôts et catalogue.'],
-              ['Sprint 3', 'Sem. 5 – 6', 'Caisse Vendeur ACID, ajout de nouveaux produits par le Vendeur, Centre des Alertes et paiement Wave/OM.'],
-              ['Sprint 4', 'Sem. 7 – 8', 'Différenciation complète des 6 interfaces métiers, 26 tests Vitest/Supertest (100%) et déploiement Cloud.'],
+              ['Sprint 1', 'Semaines 1 – 2', 'Enquête terrain à Ziguinchor, rédaction du cahier des charges, modélisation UML complète et schéma Prisma.'],
+              ['Sprint 2', 'Semaines 3 – 4', 'Développement API Express, authentification JWT/Bcrypt, RBAC 6 rôles, gestion multi-dépôts et catalogue.'],
+              ['Sprint 3', 'Semaines 5 – 6', 'Caisse Vendeur ACID, permission d’ajout produit Vendeur, Centre des Alertes refondu et paiement Wave/OM.'],
+              ['Sprint 4', 'Semaines 7 – 8', 'Séparation complète des 6 interfaces métiers, 26 tests Vitest/Supertest (100 %) et déploiement Cloud unifié.'],
             ],
-            [15, 17, 68],
-            20
+            [16, 18, 66]
           ),
 
+          pageBreak(),
+
+          // DIAGRAMME 01 — PLEINE PAGE DÉDIÉE
+          ...fullPageDiagram({
+            num: '01',
+            title: 'Planification Agile Scrum & Suivi Kanban (4 Sprints)',
+            fileName: 'uasz_diag_01_scrum_kanban.png',
+            caption: 'Figure 1 : Planification Agile Scrum et progression incrémentale des 4 Sprints sur 8 semaines.',
+            goal: 'Illustrer l’organisation temporelle et incrémentale du projet en quatre itérations de deux semaines.',
+            reading: 'Chaque bloc correspond à un Sprint livrant une brique fonctionnelle vérifiable : de l’analyse UML et base Prisma (Sprint 1) jusqu’aux 6 interfaces métiers dédiées, aux 26 tests automatisés et au déploiement Cloud (Sprint 4).',
+            impl: 'Suivi assuré par tableau Kanban partagé et gestion de versions Git avec commits atomiques conventionnels.',
+            imgW: 650,
+            imgH: 272,
+          }),
+
+          pageBreak(),
+
           h2('1.3 Qualité exigée : couverture de tests, dette technique et normes de codage'),
-          bullet('26 tests automatisés (Vitest & Supertest) vérifient 100 % des services critiques (authentification, création produit par l’Admin et le Vendeur, blocage HTTP 403 des profils non autorisés, mouvements ACID, alertes et Wave).', 'Couverture de tests :'),
-          bullet('Zéro type implicite grâce à TypeScript strict côté client et serveur, factorisation des requêtes Axios avec rafraîchissement automatique du jeton JWT et grilles CSS responsives unifiées.', 'Maîtrise de la dette technique :'),
-          bullet('Validation systématique par schémas Zod, conventions de nommage strictes, contrat OpenAPI 3.0 (Swagger) synchronisé et commits Git atomiques conventionnels.', 'Normes de codage :'),
+          bullet('26 tests automatisés (unitaires et d’intégration HTTP sous Vitest et Supertest) valident 100 % des services critiques : authentification JWT, création produit par l’Administrateur et le Vendeur, rejet HTTP 403 des clients, mouvements ACID, moteur d’alertes et passerelle Wave.', 'Couverture de tests :'),
+          bullet('Utilisation stricte de TypeScript côté React et côté Express, centralisation des intercepteurs JWT Axios et factorisation des grilles CSS responsives.', 'Maîtrise de la dette technique :'),
+          bullet('Validation systématique des entrées via schémas Zod, contrat formel OpenAPI 3.0 (Swagger) maintenu à jour et séparation rigoureuse entre routes, middlewares et services.', 'Normes de codage :'),
 
           h2('1.4 Justification des choix technologiques'),
           academicTable(
-            ['Couche', 'Choix retenu', 'Alternatives', 'Justification technique et opérationnelle'],
+            ['Couche', 'Technologie retenue', 'Alternatives', 'Justification technique du choix'],
             [
-              ['Frontend', 'React 18 + TypeScript + Vite 5', 'Angular, Vue', 'Modularité des 6 espaces métiers, cache réactif TanStack Query v5 et rapidité de build Vite.'],
-              ['Backend', 'Node.js + Express + TypeScript', 'Spring, Django', 'Unification TypeScript Full-Stack, performance E/S JSON et compatibilité native Serverless Cloud.'],
-              ['Persistance', 'Prisma ORM (SQLite / PostgreSQL)', 'SQL brut, TypeORM', 'Client fortement typé auto-généré, transactions ACID ($transaction) et portabilité SQL immédiate.'],
-              ['Tests & Cloud', 'Vitest + Supertest / Docker & Vercel', 'Tests manuels seuls', 'Exécution complète en moins de 2 secondes et déploiement HTTPS permanent sans tunnel local.'],
+              ['Présentation', 'React 18 + TypeScript + Vite 5', 'Angular, Vue.js', 'Composants modulaires par rôle, cache asynchrone TanStack Query v5 et compilation rapide Vite.'],
+              ['Métier / API', 'Node.js + Express + TypeScript', 'Spring Boot, Django', 'Unification complète du langage TypeScript Full-Stack, légèreté mémoire et compatibilité Serverless.'],
+              ['Persistance', 'Prisma ORM (SQLite / PostgreSQL)', 'SQL brut, TypeORM', 'Client fortement typé auto-généré, transactions natives ACID ($transaction) et migration transparente.'],
+              ['Tests & Cloud', 'Vitest + Supertest / Docker & Vercel', 'Tests manuels seuls', 'Exécution complète en moins de 2 secondes et disponibilité HTTPS permanente sans tunnel local.'],
             ],
-            [16, 26, 18, 40],
-            20
+            [17, 26, 19, 38]
           ),
 
-          h2('1.5 Répartition des rôles entre étudiants du groupe'),
+          h2('1.5 Répartition des rôles entre les deux étudiantes du groupe'),
           academicTable(
-            ['Étudiante & Matricule', 'Modules pris en charge et responsabilités techniques'],
+            ['Étudiante & Matricule', 'Modules réalisés et responsabilités techniques'],
             [
               [
-                '202300449 — Mame Diarra NDIAYE',
-                'Architecture Backend Express/TypeScript, schéma Prisma ORM, authentification JWT/Bcrypt, sécurité RBAC 6 rôles (incluant les droits Vendeur sur les produits), transactions ACID des ventes/mouvements/transferts, service d’alertes, Swagger OpenAPI et tests d’intégration Supertest.',
+                '202300449\nMame Diarra NDIAYE',
+                'Architecture Backend Node.js/Express, modélisation Prisma ORM, authentification JWT/Bcrypt, contrôle RBAC des 6 rôles (incluant l’autorisation d’ajout produit pour le Vendeur), transactions ACID des ventes/mouvements/transferts, service d’alertes, Swagger OpenAPI et tests d’intégration Supertest.',
               ],
               [
-                '202101544 — Mame Faty DIOP',
-                'Architecture Frontend React 18, réalisation des 6 interfaces dédiées par rôle (menus, thèmes et tableaux de bord distincts), refonte ergonomique du Centre des Alertes, formulaires d’ajout produit et caisse comptoir, intégration Wave/Orange Money/QR Code, design responsive et tests unitaires.',
+                '202101544\nMame Faty DIOP',
+                'Architecture Frontend React 18/TypeScript, réalisation des 6 interfaces dédiées par profil (menus, thèmes et tableaux de bord distincts), refonte ergonomique du Centre des Alertes, formulaires d’ajout produit et de caisse comptoir, intégration Wave/Orange Money/QR Code, design responsive et tests unitaires.',
               ],
             ],
-            [30, 70],
-            20
+            [28, 72]
           ),
 
           pageBreak(),
 
           // ───────────────────────────────────────────────────────────────────
-          // CHAPITRE 2 : SPÉCIFICATION ET ANALYSE DES BESOINS (2-6 PAGES -> ~5,6 PAGES)
-          // Ordre exact du modèle : Recueil -> BF -> BNF -> Diagrammes -> Acteurs/US -> Contraintes
+          // CHAPITRE 2 : SPÉCIFICATION ET ANALYSE DES BESOINS
           // ───────────────────────────────────────────────────────────────────
           h1('2. Spécification et Analyse des besoins (Cahier des charges)'),
           h2('2.1 Recueil des besoins (enquêtes, interviews, réunions)'),
-          p('Le recueil des exigences s’est appuyé sur : (1) des observations directes en quincailleries à Ziguinchor (quartiers Escale, Tilène et Boutout) révélant la difficulté de synchroniser le comptoir de vente et l’entrepôt de gros ; (2) des interviews auprès des gérants, magasiniers et vendeurs exprimant notamment le besoin pour le vendeur d’enregistrer lui-même de nouveaux articles dès leur arrivée au rayon ; et (3) des réunions de cadrage pédagogique avec M. NIANG ayant orienté la séparation stricte des six interfaces métiers et l’ergonomie du Centre des Alertes.'),
+          p('Le recueil des besoins a mobilisé trois sources complémentaires : (1) des observations directes dans les quincailleries de Ziguinchor (Escale, Tilène, Boutout) mettant en lumière les ruptures non détectées entre magasin et entrepôt ; (2) des entretiens avec les gérants, magasiniers et vendeurs comptoir soulignant la nécessité pour le vendeur de référencer lui-même de nouveaux articles arrivant au comptoir ; et (3) les réunions d’encadrement avec M. NIANG ayant conduit à isoler six interfaces métiers distinctes.'),
 
           h2('2.2 Spécification des besoins fonctionnels'),
-          bullet('Enrôlement public bloqué par défaut (actif = false) jusqu’à validation par l’Administrateur, authentification JWT et chargement automatique d’un espace de travail propre à chacun des 6 rôles.', 'BF1 — Authentification et cloisonnement multi-profils :'),
-          bullet('Ajout et modification d’articles (désignation, code EAN 604, famille, fournisseur, prix, seuil minimal, péremption, photo, QR Code) ouverts à l’Administrateur, au Gestionnaire de Stock et au Vendeur Comptoir (suppression réservée à l’Administrateur).', 'BF2 — Gestion collaborative du catalogue :'),
-          bullet('Suivi temps réel des quantités par site (Magasin Escale, Entrepôt Boutout, Marché Tilène), réceptions fournisseurs, ajustements d’inventaire et transferts inter-dépôts atomiques.', 'BF3 — Gestion multi-dépôts et traçabilité des mouvements :'),
-          bullet('Vérification instantanée du stock disponible, encaissement comptoir (Espèces, Wave, Orange Money), décrémentation atomique et émission du reçu numéroté REC-XXXX.', 'BF4 — Caisse comptoir et facturation :'),
-          bullet('Détection automatique des ruptures, stocks faibles et péremptions proches, configuration des seuils/canaux (In-App, Email, SMS +221), gestion des bons de commande PDF, portail B2B fournisseur, boutique client et suivi des avis/litiges.', 'BF5 — Alertes proactives, approvisionnements et litiges :'),
+          bullet('Inscription publique verrouillée par défaut (actif = false) jusqu’à validation par l’Administrateur, session JWT sécurisée et chargement d’une interface propre à chacun des 6 rôles.', 'BF1 — Authentification et personnalisation par rôle :'),
+          bullet('Création et modification de produits (désignation, code EAN 604, famille, fournisseur, prix en FCFA, seuil minimal, péremption, photo, QR Code) par l’Administrateur, le Gestionnaire de Stock et le Vendeur Comptoir (suppression réservée à l’Administrateur).', 'BF2 — Gestion collaborative du catalogue :'),
+          bullet('Suivi précis des stocks par site (Magasin Principal Escale, Entrepôt Central Boutout, Marché Tilène), réceptions, ajustements d’inventaire et transferts inter-dépôts atomiques.', 'BF3 — Gestion des stocks multi-dépôts et mouvements :'),
+          bullet('Encaissement rapide au comptoir (Espèces, Wave, Orange Money) avec contrôle instantané de disponibilité, déduction atomique du stock et édition du ticket REC-XXXX.', 'BF4 — Caisse comptoir et facturation :'),
+          bullet('Détection proactive des ruptures, seuils bas et péremptions proches, configuration Email/SMS (+221), bons de commande PDF, portail fournisseur B2B, boutique client et gestion des avis/litiges.', 'BF5 — Centre des Alertes, commandes et litiges :'),
 
           h2('2.3 Spécification des besoins non fonctionnels'),
-          p('Le système garantit : une réactivité élevée (temps de réponse API < 100 ms), l’intégrité transactionnelle ACID absolue des soldes de stock, une ergonomie responsive sans débordement du grand écran au smartphone (390 px), une traçabilité immuable des opérations et une portabilité Cloud native.'),
+          p('La solution assure un temps de réponse API inférieur à 100 ms, une cohérence transactionnelle ACID stricte empêchant tout solde négatif, une interface responsive fluide sur ordinateur comme sur smartphone (390–430 px) et une traçabilité complète des opérations.'),
 
-          h2('2.4 Diagrammes UML d’analyse : cas d’utilisation, séquences, activités, états-transitions'),
-          p('Les sept diagrammes ci-dessous modélisent l’intégralité de la vue fonctionnelle et dynamique du système : le périmètre global des 6 acteurs (Figure 2), le focus sur les permissions élargies du Vendeur Comptoir (Figure 3), les trois séquences critiques d’inscription, d’ajout produit et de vente ACID (Figures 4, 5 et 6), le processus d’activités (Figure 7) et l’automate d’états-transitions des commandes (Figure 8).'),
+          pageBreak(),
 
-          twoFigsRow(
-            'uasz_diag_02_cas_utilisation_global.png',
-            'Figure 2 : Cas d’utilisation global (6 acteurs & RBAC).',
-            278,
-            194,
-            'uasz_diag_03_uc_vendeur_detail.png',
-            'Figure 3 : Cas d’utilisation détaillé du Vendeur Comptoir.',
-            278,
-            194
-          ),
+          // DIAGRAMMES 02 À 08 — CHACUN SEUL SUR SA PROPRE PAGE DÉDIÉE !
+          ...fullPageDiagram({
+            num: '02',
+            title: 'Diagramme Global des Cas d’Utilisation UML (6 Acteurs & RBAC)',
+            fileName: 'uasz_diag_02_cas_utilisation_global.png',
+            caption: 'Figure 2 : Diagramme global des cas d’utilisation UML réunissant les 6 acteurs métiers.',
+            goal: 'Cartographier le périmètre fonctionnel complet de StockPro Ziguinchor et la répartition exacte des permissions.',
+            reading: 'Les 6 acteurs métiers à gauche sont reliés uniquement à leurs cas autorisés. On observe que l’ajout et la modification de produits sont partagés entre l’Administrateur, le Gestionnaire de Stock et le Vendeur Comptoir, tandis que la relation <<include>> intègre le paiement Wave / Orange Money / Espèces.',
+            impl: 'Appliqué côté React par ProtectedRoute et côté Express par le garde requireRole(...).',
+            imgW: 615,
+            imgH: 472,
+          }),
 
-          twoFigsRow(
-            'uasz_diag_04_seq_inscription_admin.png',
-            'Figure 4 : Séquence — Inscription & approbation Admin.',
-            278,
-            185,
-            'uasz_diag_05_seq_ajout_produit_vendeur.png',
-            'Figure 5 : Séquence — Ajout produit par le Vendeur.',
-            278,
-            185
-          ),
+          pageBreak(),
 
-          twoFigsRow(
-            'uasz_diag_06_seq_vente_caisse.png',
-            'Figure 6 : Séquence — Vente comptoir ACID & alerte.',
-            278,
-            195,
-            'uasz_diag_07_activites_metier.png',
-            'Figure 7 : Diagramme d’activités métier vente & stock.',
-            225,
-            195
-          ),
+          ...fullPageDiagram({
+            num: '03',
+            title: 'Diagramme de Cas d’Utilisation Détaillé — Espace Vendeur Comptoir',
+            fileName: 'uasz_diag_03_uc_vendeur_detail.png',
+            caption: 'Figure 3 : Cas d’utilisation détaillé mettant en évidence les droits du Vendeur Comptoir.',
+            goal: 'Présenter avec clarté les actions commerciales et catalogue ouvertes au profil VENDEUR.',
+            reading: 'Le Vendeur consulte les disponibilités multi-dépôts, ajoute directement de nouveaux produits au catalogue, met à jour les fiches/étiquettes QR, enregistre les ventes comptoir (avec règlement Wave/OM/Espèces et impression du reçu REC-XXXX) et répond aux avis clients.',
+            impl: 'Activé via canAddProduct dans useAuth.tsx et l’autorisation VENDEUR sur POST et PUT /api/produits.',
+            imgW: 650,
+            imgH: 366,
+          }),
 
-          ...fig('uasz_diag_08_etats_transitions.png', 'Figure 8 : Diagramme d’états-transitions UML du cycle de vie d’un Bon de Commande.', 555, 208),
+          pageBreak(),
+
+          ...fullPageDiagram({
+            num: '04',
+            title: 'Diagramme de Séquence UML — Inscription & Validation Administrateur',
+            fileName: 'uasz_diag_04_seq_inscription_admin.png',
+            caption: 'Figure 4 : Diagramme de séquence du protocole d’inscription et d’approbation par l’Administrateur.',
+            goal: 'Garantir qu’aucun compte inscrit publiquement ne puisse accéder aux données avant vérification humaine.',
+            reading: 'À la soumission du formulaire (étapes 1–3), le mot de passe est chiffré par Bcrypt (10 tours) et enregistré avec actif = false. Tant que ce booléen vaut false, toute connexion renvoie HTTP 403. L’accès n’est débloqué qu’après validation PUT /api/utilisateurs/:id par l’Administrateur (étapes 6–9).',
+            impl: 'Implémenté dans backend/src/routes/auth.ts et vérifié automatiquement dans auth.test.ts.',
+            imgW: 650,
+            imgH: 425,
+          }),
+
+          pageBreak(),
+
+          ...fullPageDiagram({
+            num: '05',
+            title: 'Diagramme de Séquence UML — Ajout d’un Produit par le Vendeur',
+            fileName: 'uasz_diag_05_seq_ajout_produit_vendeur.png',
+            caption: 'Figure 5 : Diagramme de séquence de l’ajout sécurisé d’un nouvel article par le Vendeur Comptoir.',
+            goal: 'Modéliser les contrôles de sécurité et d’intégrité lors du référencement d’un produit depuis l’espace Vendeur.',
+            reading: 'Après saisie dans la modale ProduitForm, le garde JWT/RBAC vérifie le rôle : un Client USER ou Fournisseur est rejeté en HTTP 403 (bloc alt), tandis que le Vendeur franchit la validation Zod, génère un code EAN 604 unique, crée l’entité Produit et initialise ses stocks sur les 3 dépôts actifs (HTTP 201).',
+            impl: 'Validé à 100 % par la suite d’intégration backend/tests/integration/produits.test.ts.',
+            imgW: 650,
+            imgH: 441,
+          }),
+
+          pageBreak(),
+
+          ...fullPageDiagram({
+            num: '06',
+            title: 'Diagramme de Séquence UML — Vente Comptoir ACID & Alerte de Seuil',
+            fileName: 'uasz_diag_06_seq_vente_caisse.png',
+            caption: 'Figure 6 : Diagramme de séquence d’une vente comptoir avec déduction atomique ACID et alerte.',
+            goal: 'Démontrer l’impossibilité d’obtenir un stock négatif ou une vente non tracée au comptoir.',
+            reading: 'Le contrôleur lit d’abord la quantité réelle dans StockDepot. Si le stock est insuffisant, un refus HTTP 400 annule l’opération. Sinon, prisma.$transaction déduit atomiquement la quantité et insère le mouvement SORTIE, puis AlerteService déclenche immédiatement une alerte si stockMin est atteint.',
+            impl: 'Orchestré entre routes/mouvements.ts et services/alerteService.ts.',
+            imgW: 640,
+            imgH: 451,
+          }),
+
+          pageBreak(),
+
+          ...fullPageDiagram({
+            num: '07',
+            title: 'Diagramme d’Activités UML — Processus Métier Vente, Stock & Réappro',
+            fileName: 'uasz_diag_07_activites_metier.png',
+            caption: 'Figure 7 : Diagramme d’activités UML du processus opérationnel complet en quincaillerie.',
+            goal: 'Synthétiser le flux de travail métier de bout en bout avec ses trois points de décision.',
+            reading: 'L’activité couvre la sélection ou création préalable du produit au catalogue, la vérification de suffisance du stock en dépôt, le choix du mode d’encaissement (Wave, Orange Money, Espèces), l’exécution transactionnelle avec reçu officiel et le déclenchement conditionnel d’une alerte de réapprovisionnement.',
+            impl: 'Relie de manière fluide la Caisse Vendeur, l’État des Stocks et le Centre des Alertes.',
+            imgW: 520,
+            imgH: 469,
+          }),
+
+          pageBreak(),
+
+          ...fullPageDiagram({
+            num: '08',
+            title: 'Diagramme d’États-Transitions UML — Cycle de Vie d’un Bon de Commande',
+            fileName: 'uasz_diag_08_etats_transitions.png',
+            caption: 'Figure 8 : Automate d’états-transitions régissant le cycle complet d’un Bon de Commande.',
+            goal: 'Définir formellement tous les statuts d’une commande fournisseur et leurs transitions autorisées.',
+            reading: 'De l’état initial BROUILLON, la commande transite vers EN_ATTENTE, VALIDE puis EN_PREPARATION. L’événement de livraison physique la fait passer à RECU (incrémentant automatiquement les stocks), avant clôture à l’état SOLDE après paiement Wave/OM ou passage par LITIGE en cas d’anomalie.',
+            impl: 'Géré par l’énumération StatutCommande dans Prisma et le contrôleur routes/commandes.ts.',
+            imgW: 650,
+            imgH: 290,
+          }),
+
+          pageBreak(),
 
           h2('2.5 Acteurs, User Stories et critères d’acceptation'),
           academicTable(
-            ['ID', 'Acteur métier', 'User Story principale', 'Critère d’acceptation vérifié'],
+            ['ID', 'Acteur', 'User Story (« En tant que..., je veux..., afin de... »)', 'Critère d’acceptation vérifié'],
             [
-              ['US-01', 'Administrateur', 'Approuver les nouveaux comptes et superviser tous les dépôts.', 'Compte créé avec actif=false ; HTTP 403 avant activation Admin.'],
-              ['US-02', 'Vendeur Comptoir', 'Ajouter un nouveau produit au catalogue depuis mon espace caisse.', 'Bouton « + Nouveau Produit » actif ; POST /api/produits -> 201.'],
-              ['US-03', 'Vendeur Comptoir', 'Encaisser une vente (Wave/OM/Espèces) avec reçu immédiat.', 'Déduction atomique ACID ; rejet HTTP 400 si stock insuffisant.'],
-              ['US-04', 'Gestionnaire Stock', 'Gérer les entrées, inventaires et transferts inter-dépôts.', 'Débit source et crédit destination simultanés et tracés.'],
-              ['US-05', 'Gest. Commandes', 'Piloter le cycle des bons de commande et régler les fournisseurs.', 'Workflow complet, édition PDF et incrémentation à réception.'],
-              ['US-06', 'Fournisseur / Client', 'Accéder uniquement à mon portail dédié (B2B ou Boutique BTP).', 'Menus réduits (4 rubriques) et routes internes bloquées (403).'],
+              ['US-01', 'Administrateur', 'Valider manuellement toute nouvelle inscription afin de sécuriser l’accès.', 'Compte créé avec actif=false ; rejet HTTP 403 avant activation Admin.'],
+              ['US-02', 'Vendeur Comptoir', 'Ajouter directement un nouveau produit au catalogue depuis mon espace.', 'Bouton « + Nouveau Produit » actif ; POST /api/produits renvoie 201.'],
+              ['US-03', 'Vendeur Comptoir', 'Encaisser une vente (Wave, OM, Espèces) et imprimer le reçu client.', 'Transaction ACID exécutée ; rejet HTTP 400 si stock insuffisant.'],
+              ['US-04', 'Gestionnaire Stock', 'Transférer des matériaux entre Boutout et Escale sans écart d’inventaire.', 'Débit source et crédit destination simultanés et tracés.'],
+              ['US-05', 'Admin / Gestionnaire', 'Surveiller et paramétrer les alertes de rupture et de péremption.', 'Affichage temps réel des 4 KPIs, règles Email/SMS et acquittement.'],
+              ['US-06', 'Gest. Commandes', 'Piloter les bons de commande fournisseurs et éditer les PDF officiels.', 'Workflow complet, PDF généré et entrée stock automatique à réception.'],
+              ['US-07', 'Fournisseur / Client', 'Accéder uniquement à mon portail dédié (B2B ou Boutique Client BTP).', 'Navigation dédiée (4 menus) et routes internes verrouillées (403).'],
             ],
-            [9, 19, 38, 34],
-            19
+            [10, 18, 38, 34]
           ),
 
           h2('2.6 Contraintes : performance, sécurité, évolutivité, maintenabilité'),
-          bullet('Mise en cache intelligente TanStack Query, indexation des clés étrangères et codes EAN, temps de traitement API < 50 ms en moyenne.', 'Performance :'),
-          bullet('Hachage Bcrypt (coût 10), jetons JWT signés avec expiration, en-têtes Helmet, validation Zod systématique et double contrôle RBAC (React + Express).', 'Sécurité :'),
-          bullet('Architecture sans état (Stateless API) supportant l’ajout illimité de dépôts et la migration directe SQLite vers PostgreSQL via Prisma.', 'Évolutivité :'),
-          bullet('Typage strict TypeScript, découpage modulaire clair, contrat OpenAPI 3.0 et suite de non-régression Vitest.', 'Maintenabilité :'),
+          bullet('Mise en cache réactive TanStack Query, indexation des clés et codes-barres, temps de réponse moyen < 50 ms.', 'Performance :'),
+          bullet('Mots de passe hachés via Bcrypt (coût 10), jetons JWT signés, en-têtes HTTP Helmet, validation Zod et double filtrage RBAC.', 'Sécurité :'),
+          bullet('API sans état supportant l’ajout illimité d’entrepôts et la bascule transparente de SQLite vers PostgreSQL.', 'Évolutivité :'),
+          bullet('Typage statique TypeScript intégral, architecture découplée, contrat OpenAPI 3.0 et suite automatisée Vitest.', 'Maintenabilité :'),
 
           pageBreak(),
 
           // ───────────────────────────────────────────────────────────────────
-          // CHAPITRE 3 : CONCEPTION DU SYSTÈME (2-5 PAGES -> ~4,7 PAGES)
-          // Architecture, Patterns, Composants, Packages, Déploiement, Classes, Objets
+          // CHAPITRE 3 : CONCEPTION DU SYSTÈME (GÉNIE LOGICIEL)
+          // CHAQUE DIAGRAMME SUR SA PROPRE PAGE DÉDIÉE !
           // ───────────────────────────────────────────────────────────────────
-          h1('3. Conception du système'),
+          h1('3. Conception du système (Génie Logiciel)'),
           h2('3.1 Architecture logicielle et patrons de conception (Design Patterns)'),
-          p('La plateforme repose sur une architecture 3-Tiers découplée (Présentation SPA React 18, Couche Métier API REST Express, Persistance relationnelle Prisma ORM) structurée autour de quatre Design Patterns majeurs : (1) Layered Architecture séparant routes, services et accès données ; (2) Chain of Responsibility dans le pipeline de middlewares (Helmet -> CORS -> authenticateJWT -> requireRole -> Zod -> Contrôleur) ; (3) Singleton sur l’instance PrismaClient ; et (4) Strategy Pattern pour les modes de paiement (Wave, Orange Money, Espèces) et canaux d’alertes.'),
+          p('StockPro Ziguinchor s’appuie sur une architecture 3-Tiers découplée et met en œuvre cinq Design Patterns classiques du Génie Logiciel :'),
+          bullet('séparation stricte entre Présentation (React 18), Contrôleurs HTTP (routes Express), Services métiers (Alertes, Wave, PDF) et Persistance (Prisma ORM).', '1. Architecture en Couches (Layered MVC REST) :'),
+          bullet('chaque requête traverse séquentiellement Helmet -> CORS -> authenticateJWT -> requireRole -> Validation Zod -> Contrôleur -> errorHandler.', '2. Chaîne de Responsabilité (Middleware Chain) :'),
+          bullet('instanciation unique partagée de PrismaClient évitant toute saturation de connexions SQLite/PostgreSQL.', '3. Patron Singleton :'),
+          bullet('gestion modulaire interchangeable des paiements (Wave, Orange Money, Espèces) et des canaux de notification (In-App, Email, SMS +221).', '4. Patron Stratégie (Strategy Pattern) :'),
+          bullet('diffusion réactive du profil connecté et de ses droits métiers via AuthProvider et useAuth.', '5. Context Provider & Custom Hooks :'),
 
-          ...fig('uasz_diag_09_architecture_3tiers.png', 'Figure 9 : Architecture logicielle 3-Tiers et chaîne de sécurité RBAC.', 560, 215),
+          pageBreak(),
 
-          h2('3.2 Diagramme de composants et Diagramme de packages UML'),
-          p('Le diagramme de composants (Figure 10) illustre l’assemblage modulaire entre les briques React (AuthProvider, 6 Dashboards spécialisés, Centre des Alertes, client Axios) et les services Express (contrôleurs REST, AlerteService Cron, WaveService/PDFKit, Swagger et Prisma). Le diagramme de packages (Figure 11) formalise l’organisation physique propre des répertoires frontend/src et backend/src.'),
+          // DIAGRAMME 09 — PLEINE PAGE DÉDIÉE
+          ...fullPageDiagram({
+            num: '09',
+            title: 'Architecture Logicielle 3-Tiers & Chaîne de Sécurité RBAC',
+            fileName: 'uasz_diag_09_architecture_3tiers.png',
+            caption: 'Figure 9 : Architecture logicielle 3-Tiers et pipeline de filtrage sécuritaire.',
+            goal: 'Visualiser la séparation franche entre les trois tiers techniques et le contrôle systématique des requêtes.',
+            reading: 'Le Tier 1 (SPA React 18) communique en HTTPS/JSON avec le Tier 2 où le pipeline de sécurité Express authentifie le jeton JWT, vérifie le rôle parmi les 6 profils et valide le schéma Zod avant d’exécuter les services métiers reliés au Tier 3 (Prisma ORM + SGBD relationnel).',
+            impl: 'Assure une défense en profondeur protégeant l’API contre tout appel direct non autorisé.',
+            imgW: 650,
+            imgH: 302,
+          }),
 
-          twoFigsRow(
-            'uasz_diag_10_composants.png',
-            'Figure 10 : Diagramme de composants UML Full-Stack.',
-            278,
-            195,
-            'uasz_diag_11_packages.png',
-            'Figure 11 : Diagramme de packages UML (Frontend & Backend).',
-            278,
-            195
-          ),
+          pageBreak(),
 
-          h2('3.3 Diagramme de déploiement et topologie Cloud unifiée'),
-          p('Afin d’offrir un véritable déploiement accessible partout en HTTPS TLS 1.3 sans dépendre d’un poste local, le bundle statique React et le serveur Express + Prisma Linux (Node.js 22 / conteneur Docker) sont réunis dans un nœud Cloud unifié interrogé par les postes de direction, le terminal caisse vendeur et les smartphones 4G/Wi-Fi, en liaison avec les passerelles Wave, Orange Money et Email/SMS (+221).'),
+          // DIAGRAMME 10 — PLEINE PAGE DÉDIÉE
+          ...fullPageDiagram({
+            num: '10',
+            title: 'Diagramme de Composants UML (Architecture Modulaire Full-Stack)',
+            fileName: 'uasz_diag_10_composants.png',
+            caption: 'Figure 10 : Diagramme de composants UML détaillant les briques logicielles Frontend et Backend.',
+            goal: 'Décrire l’assemblage modulaire des composants internes et leurs interfaces de communication.',
+            reading: 'La couche présentation regroupe AuthProvider, les 6 Dashboards spécialisés, le Centre des Alertes et le client Axios/TanStack Query. La couche serveur articule les middlewares de sécurité, les contrôleurs REST, AlerteService (Cron), WaveService/PDFKit/ExcelJS, Swagger UI et Prisma Client ORM.',
+            impl: 'Permet de maintenir ou faire évoluer chaque service métier sans régression sur les autres modules.',
+            imgW: 645,
+            imgH: 449,
+          }),
 
-          ...fig('uasz_diag_14_deploiement.png', 'Figure 12 : Diagramme de déploiement physique et topologie Cloud unifiée.', 555, 245),
+          pageBreak(),
 
-          h2('3.4 Diagramme de classes UML et Modèle Logique de Données (MLD)'),
-          p('Le modèle conceptuel de classes (Figure 13) s’articule autour de 11 entités normalisées en 3e Forme Normale (3FN). La classe-association StockDepot porte la quantité exacte d’un Produit dans chaque Depot (contrainte d’unicité composite produitId + depotId), tandis que LigneCommande détaille les articles de chaque BonCommande.'),
+          // DIAGRAMME 11 — PLEINE PAGE DÉDIÉE
+          ...fullPageDiagram({
+            num: '11',
+            title: 'Diagramme de Packages UML (Organisation du Code Source)',
+            fileName: 'uasz_diag_11_packages.png',
+            caption: 'Figure 11 : Diagramme de packages UML illustrant la structuration des dossiers frontend et backend.',
+            goal: 'Présenter l’organisation physique et logique des packages TypeScript du projet.',
+            reading: 'Le package frontend/src structure pages/, components/, hooks/ et services/, tandis que backend/src sépare routes/, middlewares/, services/, config/prisma/ et tests/ (26 tests Vitest). Les échanges passent exclusivement par le contrat REST /api/*.',
+            impl: 'Garantit une excellente lisibilité du dépôt Git et un travail fluide en binôme.',
+            imgW: 650,
+            imgH: 383,
+          }),
 
-          ...fig('uasz_diag_12_classes.png', 'Figure 13 : Diagramme de classes UML conceptuel complet (11 entités métiers).', 555, 355),
+          pageBreak(),
 
+          // DIAGRAMME 12 — PLEINE PAGE DÉDIÉE
+          ...fullPageDiagram({
+            num: '12',
+            title: 'Diagramme de Classes UML Conceptuel Complet (11 Entités)',
+            fileName: 'uasz_diag_12_classes.png',
+            caption: 'Figure 12 : Diagramme de classes UML conceptuel du domaine métier StockPro Ziguinchor.',
+            goal: 'Formaliser les entités persistantes, leurs attributs typés et leurs cardinalités.',
+            reading: 'La classe Produit est reliée à Famille, Fournisseur et Alerte, et répartie dans les entités Depot au travers de la classe-association StockDepot portant l’attribut quantite. User enregistre les Mouvement et traite les Litige, tandis que BonCommande compose plusieurs LigneCommande.',
+            impl: 'Implémenté dans backend/prisma/schema.prisma en 3e Forme Normale (3FN).',
+            imgW: 635,
+            imgH: 473,
+          }),
+
+          pageBreak(),
+
+          h2('Modèle Logique de Données Relationnel (MLD)'),
+          p('Le tableau suivant récapitule la traduction relationnelle normalisée du diagramme de classes avec ses clés primaires (PK) et clés étrangères (FK) :'),
           academicTable(
-            ['Table MLD', 'Clé Primaire', 'Clés Étrangères (FK)', 'Attributs principaux'],
+            ['Table Relationnelle', 'Clé Primaire (PK)', 'Clés Étrangères (FK)', 'Attributs principaux et contraintes d’intégrité'],
             [
-              ['User', 'id (CUID)', 'depotId, fournisseurId', 'prenom, nom, email (UNIQUE), passwordHash, role (6 profils), actif'],
+              ['User', 'id (CUID)', 'depotId, fournisseurId', 'prenom, nom, email (UNIQUE), telephone, passwordHash, role (6 valeurs), actif'],
+              ['Famille / SousFamille', 'id (CUID)', 'familleId -> Famille.id', 'nom (UNIQUE), classification hiérarchique des rayons de quincaillerie'],
               ['Produit', 'id (CUID)', 'familleId, sousFamilleId, fournisseurId', 'nom, codeBarres (UNIQUE), photo, prixAchat, prixVente, stockMin, datePeremption'],
-              ['Depot / StockDepot', 'id (CUID)', 'produitId -> Produit, depotId -> Depot', 'nom, adresse / quantite (Int >= 0, UNIQUE produitId+depotId)'],
+              ['Depot', 'id (CUID)', '—', 'nom (Magasin Escale, Entrepôt Boutout, Marché Tilène), adresse'],
+              ['StockDepot', 'id (CUID)', 'produitId -> Produit, depotId -> Depot', 'quantite (Int >= 0), contrainte UNIQUE composite (produitId, depotId)'],
               ['Mouvement', 'id (CUID)', 'produitId, depotId, userId', 'type (ENTREE, SORTIE, AJUSTEMENT, TRANSFERT), quantite, motif, createdAt'],
-              ['BonCommande / Ligne', 'id (CUID)', 'fournisseurId / commandeId, produitId', 'numero (UNIQUE), statut, montantTotal / quantite, prixUnitaire'],
-              ['Alerte / Avis / Litige', 'id (CUID)', 'produitId, userId', 'type, seuil, active / note (1-5), commentaire / reference, statut, priorite'],
+              ['Fournisseur', 'id (CUID)', '—', 'nom, contact, email, telephone (+221), adresse'],
+              ['BonCommande', 'id (CUID)', 'fournisseurId -> Fournisseur.id', 'numero (UNIQUE), statut, montantTotal, notes, createdAt'],
+              ['LigneCommande', 'id (CUID)', 'commandeId, produitId', 'quantite, prixUnitaire, sousTotal'],
+              ['Paiement', 'id (CUID)', 'commandeId -> BonCommande.id', 'methode (WAVE, ORANGE_MONEY, ESPECES), statut, transactionRef'],
+              ['Alerte / Historique', 'id (CUID)', 'produitId -> Produit.id', 'type (STOCK_MIN, PEREMPTION), seuil, notifEmail, notifSMS, active'],
+              ['AvisClient / Litige', 'id (CUID)', 'produitId, userId', 'note (1–5), commentaire, reponseVendeur / reference, priorite, statut'],
             ],
-            [20, 14, 26, 40],
-            19
+            [20, 15, 25, 40]
           ),
 
-          h2('3.5 Diagramme d’objets UML'),
-          p('Le diagramme d’objets (Figure 14) matérialise un état mémoire réel après une vente au Magasin Principal Escale par le vendeur Ousmane Fall : la sortie de 8 sacs de Ciment SOCOCIM 50 kg abaisse l’instance StockDepot à 12 unités (sous le seuil minimal de 20), activant aussitôt une instance Alerte de rupture imminente.'),
+          pageBreak(),
 
-          ...fig('uasz_diag_13_objets.png', 'Figure 14 : Diagramme d’objets UML — Instance concrète de vente comptoir et d’alerte active.', 555, 215),
+          // DIAGRAMME 13 — PLEINE PAGE DÉDIÉE
+          ...fullPageDiagram({
+            num: '13',
+            title: 'Diagramme d’Objets UML — Instance Concrète de Vente & Alerte',
+            fileName: 'uasz_diag_13_objets.png',
+            caption: 'Figure 13 : Diagramme d’objets UML illustrant une vente réelle et le déclenchement d’une alerte à Ziguinchor.',
+            goal: 'Concrétiser le diagramme de classes par un instantané réel d’objets en mémoire lors de l’exploitation.',
+            reading: 'L’instance vendeur1 (Ousmane Fall, rôle VENDEUR) enregistre le mouvement mouv88 (sortie de 8 sacs réglée par Wave) sur prodCiment (Ciment SOCOCIM 50 kg, stockMin = 20). Le solde sdEscale au Magasin Escale descend à 12 unités, ce qui active immédiatement l’objet alerteCim.',
+            impl: 'Reflète fidèlement les objets JSON manipulés par Prisma et affichés sur le Centre des Alertes.',
+            imgW: 650,
+            imgH: 290,
+          }),
+
+          pageBreak(),
+
+          // DIAGRAMME 14 — PLEINE PAGE DÉDIÉE
+          ...fullPageDiagram({
+            num: '14',
+            title: 'Diagramme de Déploiement Physique & Topologie Cloud Unifiée',
+            fileName: 'uasz_diag_14_deploiement.png',
+            caption: 'Figure 14 : Diagramme de déploiement UML et topologie Cloud HTTPS multi-supports.',
+            goal: 'Présenter l’architecture physique de mise en production accessible sans tunnel local.',
+            reading: 'Les postes de direction, le terminal caisse vendeur et les smartphones 4G/Wi-Fi communiquent en HTTPS TLS 1.3 avec le nœud Cloud unifié (Vercel Node 22 / Docker) regroupant le bundle React CDN, l’API Express + Swagger et Prisma Linux, interfacé aux services Wave, Orange Money et SMS (+221).',
+            impl: 'Automatisé via Dockerfile, render.yaml et scripts/build-vercel-output.js.',
+            imgW: 650,
+            imgH: 348,
+          }),
 
           pageBreak(),
 
           // ───────────────────────────────────────────────────────────────────
-          // CHAPITRE 4 : IMPLÉMENTATION ET TEST FONCTIONNEL (2-5 PAGES -> ~4,8 PAGES)
-          // Outils -> Développement solution -> Algorithme -> Exceptions -> Tests
+          // CHAPITRE 4 : IMPLÉMENTATION ET TEST FONCTIONNEL
           // ───────────────────────────────────────────────────────────────────
           h1('4. Implémentation et test fonctionnel'),
           h2('4.1 Outils et technologies utilisés'),
           academicTable(
-            ['Domaine', 'Technologies et versions déployées', 'Usage dans le projet'],
+            ['Catégorie', 'Outils et versions déployés', 'Rôle précis dans l’implémentation'],
             [
-              ['Frontend SPA', 'React 18.2, TypeScript 5.3, Vite 5.4, TanStack Query v5, Recharts, Lucide', 'Développement des 6 interfaces dédiées par rôle, graphiques et cache réactif.'],
-              ['Backend & ORM', 'Node.js 22, Express 4.18, Prisma ORM 5.22, SQLite 3 / PostgreSQL, Zod', 'API RESTful, transactions ACID multi-dépôts et validation stricte des schémas.'],
-              ['Sécurité & Docs', 'JSON Web Token (JWT), Bcryptjs, Helmet, PDFKit, ExcelJS, QRCode, Swagger', 'Authentification, hachage, bons PDF, inventaires Excel et portail /api-docs.'],
-              ['Qualité & Cloud', 'Vitest 1.6, Supertest, Git/GitHub, Docker, Vercel Serverless Node 22', 'Suite de 26 tests automatisés et déploiement Cloud Full-Stack unifié.'],
+              ['Environnement & Git', 'VS Code / JetBrains IDE, Git, GitHub, Docker Compose', 'Développement TypeScript, suivi de versions et conteneurisation.'],
+              ['Frontend SPA', 'React 18.2, TypeScript 5.3, Vite 5.4, TanStack Query v5, Recharts, Lucide', 'Construction des 6 interfaces dédiées par rôle, graphiques et cache réactif.'],
+              ['Backend & Données', 'Node.js 22, Express 4.18, Prisma ORM 5.22, SQLite 3 / PostgreSQL, Zod', 'API REST sécurisée, contrôle RBAC, transactions ACID et validation d’entrées.'],
+              ['Documents & API Docs', 'PDFKit, ExcelJS, QRCode, Swagger UI Express (OpenAPI 3.0)', 'Bons PDF, exports d’inventaire Excel, étiquettes QR et portail /api-docs.'],
+              ['Qualité & Cloud', 'Vitest 1.6, Supertest, Vercel Build Output Node 22, Render Blueprint', 'Exécution des 26 tests automatisés et déploiement Cloud unifié.'],
             ],
-            [18, 40, 42],
-            20
+            [20, 38, 42]
           ),
 
-          h2('4.2 Développement de la solution : 6 espaces métiers distincts et Centre des Alertes'),
-          p('Conformément aux exigences fonctionnelles, chaque acteur connecté accède à une interface dédiée dotée de sa propre barre de navigation, de son thème visuel et de ses actions exclusives : Espace Administrateur (15 menus, supervision complète), Espace Vendeur Comptoir (6 menus, caisse rapide Wave/OM/Espèces et ajout direct de nouveaux produits au catalogue), Espace Gestionnaire de Stock (10 menus logistiques et pilotage des 3 dépôts), Centrale Gestionnaire des Commandes, Portail Fournisseur B2B et Boutique Client BTP. L’ensemble exhaustif des 26 captures d’écran commentées est présenté en Annexe A.'),
-
-          twoFigsRow(
-            'uasz_hd_02_admin_dashboard.png',
-            'Figure 15 : Espace Administrateur (Direction & Supervision).',
-            278,
-            174,
-            'uasz_hd_04_centre_alertes.png',
-            'Figure 16 : Centre des Alertes proactif refondu (/alertes).',
-            278,
-            174
-          ),
-
-          twoFigsRow(
-            'uasz_hd_05_vendeur_dashboard.png',
-            'Figure 17 : Espace Vendeur (Caisse & bouton + Nouveau Produit).',
-            278,
-            174,
-            'uasz_hd_09_gestionnaire_dashboard.png',
-            'Figure 18 : Espace Gestionnaire de Stock (Pilotage des 3 dépôts).',
-            278,
-            174
-          ),
-
-          h2('4.3 Description de l’algorithme transactionnel de vente et d’alerte'),
-          p('L’algorithme critique ci-dessous garantit l’atomicité ACID lors d’un encaissement comptoir par le Vendeur : lecture verrouillée du stock du dépôt, rejet immédiat si la quantité est insuffisante, déduction du stock, création du mouvement de sortie numéroté et déclenchement automatique d’une alerte si le seuil minimal est atteint.'),
+          h2('4.2 Description des algorithmes clés'),
+          p('Deux algorithmes critiques assurent la fiabilité opérationnelle : (1) la transaction atomique ACID de vente comptoir avec déclenchement proactif d’alerte, et (2) la création collaborative de produit ouverte aux rôles ADMIN, GESTIONNAIRE et VENDEUR avec initialisation multi-dépôts.'),
 
           codeBlock([
+            '// Algorithme 1 : Vente comptoir atomique ACID et détection proactive de seuil',
             'FONCTION EnregistrerVenteComptoir(user, depotId, produitId, qte, modePaiement) :',
-            '  VERIFIER user.role DANS ["ADMIN", "VENDEUR"] // Garde RBAC',
-            '  EXECUTER prisma.$transaction(TX) :           // Bloc atomique ACID',
+            '  VERIFIER user.role DANS ["ADMIN", "VENDEUR"]',
+            '  EXECUTER DANS prisma.$transaction(TX) :',
             '    stock <- TX.stockDepot.findUnique({ produitId, depotId })',
-            '    SI stock == NULL OU stock.quantite < qte ALORS LEVER HTTP_400("Stock insuffisant")',
+            '    SI stock == NULL OU stock.quantite < qte ALORS',
+            '      LEVER ErreurHTTP(400, "Stock insuffisant dans ce dépôt") // Rollback immédiat',
+            '    FIN SI',
             '    nouveauSolde <- stock.quantite - qte',
-            '    TX.stockDepot.update({ where: { id: stock.id }, data: { quantite: nouveauSolde } })',
-            '    TX.mouvement.create({ type: "SORTIE", quantite: qte, motif: "Vente " + modePaiement, userId: user.id })',
-            '    SI nouveauSolde <= produit.stockMin ALORS AlerteService.creerAlerteSeuil(TX, produit, nouveauSolde)',
-            '  RETOURNER HTTP_201({ recu: GenererNumeroRecu(), stockRestant: nouveauSolde })',
+            '    TX.stockDepot.update({ quantite: nouveauSolde })',
+            '    TX.mouvement.create({ type: "SORTIE", quantite: qte, motif: "Vente " + modePaiement })',
+            '    SI nouveauSolde <= produit.stockMin ALORS AlerteService.declencher(TX, produit, nouveauSolde)',
+            '  RETOURNER HTTP_201({ recu: GenererRecu(), stockRestant: nouveauSolde })',
           ]),
 
-          h2('4.4 Gestion des exceptions'),
-          p('Une stratégie défensive multiniveau protège l’application : (1) validation préventive des entrées par Zod renvoyant HTTP 400 avec le détail des champs invalides ; (2) interception des accès non authentifiés (HTTP 401) ou non autorisés selon le rôle (HTTP 403, ex. tentative d’ajout ou de suppression produit par un client) ; (3) détection des conflits d’unicité EAN/email (HTTP 409) ; et (4) capture globale par le middleware Express errorHandler et le composant React ErrorBoundary.'),
-
-          h2('4.5 Tests unitaires et d’intégration'),
-          p('L’assurance qualité a été validée par 26 tests automatisés exécutés sous Vitest et Supertest (taux de succès de 100 % en 1,8 seconde), complétés par des tests fonctionnels sur chacun des 6 profils métiers :'),
-
-          academicTable(
-            ['Suite de tests Vitest / Supertest', 'Vérifications effectuées', 'Score', 'Statut'],
-            [
-              ['tests/unit/alerteService.test.ts', 'Détection des seuils minimums, péremptions proches et canaux Email/SMS.', '3 / 3', '100 % Validé'],
-              ['tests/unit/waveService.test.ts', 'Création session Wave Checkout, validation téléphone +221 et webhooks.', '6 / 6', '100 % Validé'],
-              ['tests/integration/auth.test.ts', 'Login JWT valide (200), mot de passe erroné (401), compte inactif (403), /auth/me.', '6 / 6', '100 % Validé'],
-              ['tests/integration/produits.test.ts', 'Catalogue, ajout autorisé ADMIN (201) et VENDEUR (201), rejet client USER (403).', '6 / 6', '100 % Validé'],
-              ['tests/integration/mouvements.test.ts', 'Entrée stock (201), sortie valide (201), blocage stock insuffisant ACID (400).', '5 / 5', '100 % Validé'],
-              ['TOTAL GÉNÉRAL AUTOMATISÉ', '5 suites complètes sans aucune régression', '26 / 26', 'SUCCÈS (100 %)'],
-            ],
-            [30, 44, 11, 15],
-            19
-          ),
-
-          pageBreak(),
-
-          // ───────────────────────────────────────────────────────────────────
-          // CONCLUSION (1 - 2 PAGES -> ~1,5 PAGE)
-          // Bilan -> Difficultés rencontrées -> Perspectives + Bibliographie
-          // ───────────────────────────────────────────────────────────────────
-          h1('Conclusion'),
-          h2('1. Bilan'),
-          p('Ce projet opérationnel de Licence en Ingénierie Informatique nous a permis de concevoir, développer, tester et préparer pour la production Cloud la plateforme complète « StockPro Ziguinchor ». L’ensemble des objectifs du cahier des charges a été atteint : mise en place de six interfaces métiers strictement cloisonnées et ergonomiques, ouverture sécurisée de l’ajout de produits au Vendeur Comptoir, gestion transactionnelle ACID multi-dépôts éliminant les ruptures silencieuses, Centre des Alertes proactif, facturation et paiements mobiles Wave / Orange Money, exports PDF/Excel et validation intégrale par 26 tests automatisés.'),
-          p('Sur le plan pédagogique, ce travail réalisé en binôme sous l’encadrement de M. NIANG nous a permis de mettre en pratique avec rigueur toute la chaîne du Génie Logiciel, de l’analyse UML jusqu’au déploiement Cloud Full-Stack.'),
-
-          h2('2. Difficultés rencontrées'),
-          bullet('Garantir la cohérence simultanée des stocks entre plusieurs dépôts lors des ventes et transferts, résolue par l’emploi systématique des transactions atomiques Prisma ($transaction) et de contraintes composites.', 'Gestion de la concurrence transactionnelle :'),
-          bullet('Différencier intégralement l’expérience visuelle et les menus des 6 profils tout en conservant un rendu responsive irréprochable sur ordinateurs portables et smartphones, résolue par une architecture de navigation dynamique par rôle et des grilles CSS adaptatives.', 'Personnalisation multi-rôles et responsive design :'),
-          bullet('Unifier le Frontend React et l’API Express + Prisma Linux au sein d’une architecture Cloud autonome, résolue par un serveur unifié et un pipeline Serverless Node 22.', 'Déploiement Cloud Full-Stack :'),
-
-          h2('3. Perspectives'),
-          bullet('Raccordement aux API marchandes officielles de production Wave Business et Sonatel Orange Money WebPay pour une exploitation commerciale directe en quincaillerie à Ziguinchor.', 'Intégration financière marchande :'),
-          bullet('Mise en place d’un mode Progressive Web App (PWA Offline-First) permettant d’encaisser au comptoir même en cas de coupure temporaire de connexion internet, avec resynchronisation automatique.', 'Mode hors-ligne résilient :'),
-          bullet('Ajout d’un module d’analyse prédictive anticipant les commandes saisonnières de matériaux (saison sèche vs hivernage en Casamance).', 'Prévision intelligente des réapprovisionnements :'),
-
-          h2('Bibliographie et Webographie'),
-          bullet('Pressman, R. S. (2020). Software Engineering: A Practitioner’s Approach (9th ed.). McGraw-Hill.'),
-          bullet('Audibert, L. (2019). UML 2 : De l’apprentissage à la pratique. Éditions Ellipses.'),
-          bullet('Canevas officiel des Projets Opérationnels L3 — Département Informatique, UFR ST, Université Assane Seck de Ziguinchor (2025-2026).'),
-          bullet('Documentations officielles : React 18 (https://react.dev), Prisma ORM (https://www.prisma.io/docs), Vitest (https://vitest.dev) et OpenAPI 3.0 (https://swagger.io).'),
+          h2('4.3 Gestion des exceptions'),
+          bullet('Validation systématique par schémas Zod retournant HTTP 400 en cas de champ manquant, format invalide ou montant négatif.', 'Exceptions de validation (HTTP 400) :'),
+          bullet('Jeton absent ou expiré rejeté en HTTP 401 ; rôle insuffisant bloqué en HTTP 403 par requireRole(...).', 'Exceptions de sécurité (HTTP 401 / 403) :'),
+          bullet('Doublons d’email ou de code-barres EAN interceptés en HTTP 409, et capture globale des erreurs imprévues via errorHandler et React ErrorBoundary.', 'Conflits et résilience globale (HTTP 409 / 500) :'),
 
           pageBreak(),
 
           // ═══════════════════════════════════════════════════════════════════
-          // ANNEXE A : CATALOGUE COMPLET DE TOUTES LES CAPTURES D'INTERFACES
-          // ET DE TOUS LES DIAGRAMMES GRAND FORMAT (HORS QUOTA DE CHAPITRES)
+          // 4.4 PRÉSENTATION DE TOUTES LES 26 CAPTURES D'INTERFACES
+          // CHAQUE CAPTURE SEULE SUR SA PROPRE PAGE EN GRAND FORMAT (650 px) !
           // ═══════════════════════════════════════════════════════════════════
-          h1('Annexe A : Captures complètes et explications détaillées de toutes les interfaces (26 écrans)'),
-          p('Conformément aux normes académiques, cette annexe présente en grand format haute définition l’intégralité des 26 interfaces, espaces par rôle, modales et outils techniques de l’application « StockPro Ziguinchor », accompagnés chacun d’une explication claire et détaillée.'),
+          h2('4.4 Développement de la solution : Captures et explications détaillées des 26 interfaces'),
+          p('Les pages suivantes présentent individuellement en grand format chacune des 26 interfaces réelles de « StockPro Ziguinchor », couvrant les 6 espaces métiers distincts, l’ajout de produits par le Vendeur, le Centre des Alertes, les modules logistiques, les paiements Wave / Orange Money, l’adaptation mobile et la documentation Swagger.'),
 
-          ...annexeInterface({
-            code: 'Capture A.01',
-            title: 'Portail d’Authentification JWT, Inscription et Sélection des 6 Profils (/login)',
+          pageBreak(),
+
+          ...fullPageCapture({
+            num: '01',
+            figNum: 15,
+            title: 'Portail d’Authentification JWT, Inscription et Accès aux 6 Profils (/login)',
             fileName: 'uasz_hd_01_login.png',
-            role: 'Tous les acteurs avant ouverture de session (Administrateur, Gestionnaire, Vendeur, Gest. Commandes, Fournisseur, Client BTP).',
-            desc: 'Propose deux onglets : « Se connecter » (email/mot de passe) et « Demande d’accès / Inscription », ainsi que les accès rapides aux 6 profils métiers pour démonstration.',
-            tech: 'Appelle POST /api/auth/login (Bcrypt + émission JWT) et POST /api/auth/register (création sécurisée avec actif = false en attente de validation par l’Administrateur).',
+            role: 'Tous les utilisateurs avant ouverture de session (Administrateur, Gestionnaire, Vendeur, Gest. Commandes, Fournisseur, Client BTP).',
+            desc: 'Réunit les onglets « Se connecter » et « Créer un compte / Demande d’accès », ainsi que les sélecteurs rapides permettant de tester chacun des 6 profils métiers.',
+            tech: 'Appelle POST /api/auth/login (Bcrypt + JWT) et POST /api/auth/register qui verrouille tout nouveau compte (actif = false) jusqu’à approbation par l’Administrateur.',
           }),
           pageBreak(),
 
-          ...annexeInterface({
-            code: 'Capture A.02',
+          ...fullPageCapture({
+            num: '02',
+            figNum: 16,
             title: 'Espace Administrateur — Tableau de Bord Exécutif (Direction & Supervision)',
             fileName: 'uasz_hd_02_admin_dashboard.png',
-            role: 'Administrateur (admin@stockpro.sn — Charte Rose Poudré & 15 rubriques complètes).',
-            desc: 'Réunit la bannière d’accueil avec bouton « + Nouveau Produit », les 4 KPIs globaux (248 produits, disponibles, ruptures, CA mensuel en FCFA), les courbes d’évolution du chiffre d’affaires, la répartition par catégorie, le flux d’alertes en direct et le Top 5 des ventes.',
+            role: 'Administrateur (admin@stockpro.sn — Charte Rose Poudré et barre latérale complète de 15 rubriques).',
+            desc: 'Affiche la bannière d’accueil avec bouton « + Nouveau Produit », les 4 KPIs globaux (248 produits, disponibles, ruptures, CA mensuel en FCFA), les graphiques analytiques de revenus et catégories, les alertes en direct et le Top 5 des ventes.',
             tech: 'Agrège en parallèle GET /api/produits, GET /api/alertes et GET /api/mouvements via TanStack Query et Recharts.',
           }),
           pageBreak(),
 
-          ...annexeInterface({
-            code: 'Capture A.03',
+          ...fullPageCapture({
+            num: '03',
+            figNum: 17,
             title: 'Catalogue Général des Produits — Vue Administrateur (/produits)',
             fileName: 'uasz_hd_03_admin_produits.png',
-            role: 'Administrateur disposant du contrôle intégral sur le référentiel d’articles.',
-            desc: 'Affiche la recherche instantanée, les filtres par famille/stock bas/périmés et les cartes produits illustrées avec photo réelle, stock disponible, seuil minimal, prix en FCFA et les trois boutons d’action : QR Code, Modifier et Supprimer.',
-            tech: 'Interroge GET /api/produits ; l’action DELETE /api/produits/:id est strictement réservée au rôle ADMIN.',
+            role: 'Administrateur disposant des pleins pouvoirs sur le référentiel d’articles.',
+            desc: 'Présente la barre de recherche, les filtres rapides (familles, stock bas, périmés) et les cartes produits haute lisibilité avec photo réelle, stock disponible, prix en FCFA et les trois boutons : QR Code, Modifier et Supprimer.',
+            tech: 'Interroge GET /api/produits ; la route DELETE /api/produits/:id est protégée exclusivement par requireRole("ADMIN").',
           }),
           pageBreak(),
 
-          ...annexeInterface({
-            code: 'Capture A.04',
+          ...fullPageCapture({
+            num: '04',
+            figNum: 18,
             title: 'Centre des Alertes Intelligent Refondu (/alertes)',
             fileName: 'uasz_hd_04_centre_alertes.png',
             role: 'Administrateur, Gestionnaire de Stock et Gestionnaire des Commandes.',
-            desc: 'Organisé sans aucun espace vide : 4 KPIs en tête (Alertes actives, Stock faible, Ruptures, Péremptions proches), liste illustrée des alertes à gauche avec jauges colorées et boutons « Voir produit / Réappro / Acquitter », et formulaire de paramétrage Email/SMS (+221) à droite.',
-            tech: 'Propulsé par AlerteService, planification node-cron et journalisation dans HistoriqueAlerte.',
+            desc: 'Structuré en 4 KPIs supérieurs (Alertes actives, Stock faible, Ruptures, Péremptions proches), liste illustrée des alertes à gauche avec barres de progression et actions directes (« Voir produit », « Réappro », « Acquitter »), et formulaire de règles Email/SMS (+221) à droite.',
+            tech: 'Alimenté en temps réel par AlerteService, tâche Cron périodique et table d’audit HistoriqueAlerte.',
           }),
           pageBreak(),
 
-          ...annexeInterface({
-            code: 'Capture A.05',
+          ...fullPageCapture({
+            num: '05',
+            figNum: 19,
             title: 'Espace Vendeur Comptoir — Tableau de Bord Caisse & Ajout Produit',
             fileName: 'uasz_hd_05_vendeur_dashboard.png',
-            role: 'Vendeur Comptoir (vendeur@stockpro.sn — Charte Verte Émeraude & menu dédié de 6 rubriques).',
-            desc: 'Isole strictement le vendeur dans son univers commercial (sans accès aux menus Admin). Met en avant les boutons « + Ajouter un Produit / + Nouveau Produit » et « Nouvelle Vente / Caisse », les indicateurs Wave/OM/Espèces et le catalogue de vérification immédiate.',
+            role: 'Vendeur Comptoir (vendeur@stockpro.sn — Charte Verte Émeraude et menu dédié de 6 rubriques).',
+            desc: 'Isole le vendeur dans son poste commercial (menus Admin masqués) et met directement à sa disposition les boutons « + Ajouter un Produit / + Nouveau Produit », « Nouvelle Vente / Caisse » et la table de disponibilité immédiate.',
             tech: 'Piloté par VendeurDashboard et useAuth (canAddProduct activé pour ADMIN, GESTIONNAIRE et VENDEUR).',
           }),
           pageBreak(),
 
-          ...annexeInterface({
-            code: 'Capture A.06',
+          ...fullPageCapture({
+            num: '06',
+            figNum: 20,
             title: 'Catalogue Produits — Vue Spécifique Vendeur Comptoir (/produits)',
             fileName: 'uasz_hd_06_vendeur_produits.png',
-            role: 'Vendeur Comptoir consultant les rayons et enrichissant le catalogue.',
-            desc: 'Affiche les cartes produits avec les boutons « + Nouveau Produit », « QR », « Modifier » et le bouton vert « Vendre » ouvrant directement l’encaissement (le bouton Supprimer demeure masqué pour le vendeur).',
-            tech: 'Autorisé sur POST et PUT /api/produits par requireRole("ADMIN", "GESTIONNAIRE", "VENDEUR").',
+            role: 'Vendeur Comptoir consultant les rayons et ajoutant de nouvelles références.',
+            desc: 'Expose chaque matériau avec sa photo, son stock et son prix en FCFA, accompagné des boutons « + Nouveau Produit », « QR », « Modifier » et « Vendre » (sans bouton de suppression définitive).',
+            tech: 'Sécurisé côté serveur sur POST et PUT /api/produits par requireRole("ADMIN", "GESTIONNAIRE", "VENDEUR").',
           }),
           pageBreak(),
 
-          ...annexeInterface({
-            code: 'Capture A.07',
+          ...fullPageCapture({
+            num: '07',
+            figNum: 21,
             title: 'Modale d’Ajout d’un Nouveau Produit ouverte par le Vendeur Comptoir',
             fileName: 'uasz_hd_07_vendeur_modal_ajout.png',
             role: 'Vendeur Comptoir, Gestionnaire de Stock et Administrateur.',
-            desc: 'Formulaire complet permettant de saisir la désignation, générer un code-barres EAN 604 en un clic, choisir la famille et le fournisseur, fixer les prix d’achat/vente en FCFA, définir le seuil d’alerte, la date de péremption et importer une photo.',
-            tech: 'Validation React Hook Form + Zod suivie de la création du produit et de l’initialisation automatique dans StockDepot.',
+            desc: 'Formulaire modal complet : saisie du nom, génération automatique du code-barres EAN 604, sélection famille/fournisseur, prix d’achat et de vente en FCFA, seuil minimal, date de péremption et import photo.',
+            tech: 'Validation Zod + création Prisma initialisant automatiquement les stocks dans les dépôts actifs.',
           }),
           pageBreak(),
 
-          ...annexeInterface({
-            code: 'Capture A.08',
+          ...fullPageCapture({
+            num: '08',
+            figNum: 22,
             title: 'Module Caisse Enregistreuse, Ventes Comptoir & Tickets (/ventes)',
             fileName: 'uasz_hd_08_vendeur_ventes.png',
             role: 'Vendeur Comptoir et Administrateur.',
-            desc: 'Récapitule les recettes comptoir en FCFA, ventile les encaissements par canal (Espèces, Wave, Orange Money), permet d’enregistrer une vente rapide et édite les tickets officiels REC-XXXX.',
-            tech: 'Exécute prisma.$transaction sur POST /api/mouvements avec blocage immédiat (HTTP 400) si le stock du dépôt est insuffisant.',
+            desc: 'Synthétise le chiffre d’affaires encaissé au comptoir, ventile les paiements par canal (Espèces, Wave, Orange Money), permet d’enregistrer une vente immédiate et génère les reçus officiels REC-XXXX.',
+            tech: 'Transaction atomique prisma.$transaction garantissant le blocage HTTP 400 en cas de stock insuffisant.',
           }),
           pageBreak(),
 
-          ...annexeInterface({
-            code: 'Capture A.09',
+          ...fullPageCapture({
+            num: '09',
+            figNum: 23,
             title: 'Espace Gestionnaire de Stock — Tableau de Bord Logistique',
             fileName: 'uasz_hd_09_gestionnaire_dashboard.png',
-            role: 'Gestionnaire de Stock (gestionnaire@stockpro.sn — Charte Bleu Royal & 10 rubriques logistiques).',
-            desc: 'Présente le volume global stocké (2 500 unités), les raccourcis métier (Nouvelle Entrée, Nouveau Produit, Ajustement, Fournisseurs), les articles prioritaires à commander et l’état des trois dépôts de Ziguinchor (Tilène, Boutout, Escale).',
-            tech: 'Rendu par GestionnaireDashboard connecté aux agrégations multi-sites Prisma.',
+            role: 'Gestionnaire de Stock (gestionnaire@stockpro.sn — Charte Bleu Royal et 10 menus logistiques).',
+            desc: 'Affiche les indicateurs d’entrepôt (2 500 unités stockées), les tuiles d’actions rapides (Nouvelle Entrée, Nouveau Produit, Ajustement, Fournisseurs) et l’état des trois dépôts de Ziguinchor (Tilène, Boutout, Escale).',
+            tech: 'Rendu par GestionnaireDashboard connecté en direct aux soldes multi-dépôts Prisma.',
           }),
           pageBreak(),
 
-          ...annexeInterface({
-            code: 'Capture A.10',
+          ...fullPageCapture({
+            num: '10',
+            figNum: 24,
             title: 'État Consolidé des Stocks Multi-Dépôts & Valorisation (/stock)',
             fileName: 'uasz_hd_10_stock_depots.png',
-            role: 'Gestionnaire de Stock, Administrateur et Vendeur (consultation disponibilité).',
-            desc: 'Vue analytique et filtrable affichant la répartition exacte de chaque référence par entrepôt, son statut par rapport au seuil minimal et la valeur financière immobilisée en FCFA.',
-            tech: 'Exploite les relations Produit <-> StockDepot <-> Depot via GET /api/stock.',
+            role: 'Gestionnaire de Stock, Administrateur et Vendeur (vérification de stock).',
+            desc: 'Vue tabulaire filtrable par entrepôt et état de santé, présentant les quantités exactes par site, l’écart au seuil minimal et la valorisation financière du stock en FCFA.',
+            tech: 'Appuyé sur la table associative StockDepot (clé composite unique produitId + depotId).',
           }),
           pageBreak(),
 
-          ...annexeInterface({
-            code: 'Capture A.11',
-            title: 'Journal d’Audit des Mouvements Physiques (/mouvements)',
+          ...fullPageCapture({
+            num: '11',
+            figNum: 25,
+            title: 'Journal d’Audit des Mouvements de Stock (/mouvements)',
             fileName: 'uasz_hd_11_mouvements.png',
             role: 'Gestionnaire de Stock et Administrateur.',
-            desc: 'Trace chronologiquement toutes les Entrées, Sorties, Ajustements d’inventaire et Transferts avec la date, l’opérateur responsable, la quantité signée, le dépôt et le motif.',
-            tech: 'Journal immuable en base relationnelle garantissant une piste d’audit comptable complète.',
+            desc: 'Historique horodaté complet des Entrées, Sorties, Ajustements d’inventaire et Transferts avec identification de l’opérateur, du dépôt concerné et du motif.',
+            tech: 'Enregistrements immuables assurant une traçabilité d’audit comptable complète.',
           }),
           pageBreak(),
 
-          ...annexeInterface({
-            code: 'Capture A.12',
-            title: 'Transferts Inter-Dépôts Atomiques (/transferts)',
+          ...fullPageCapture({
+            num: '12',
+            figNum: 26,
+            title: 'Module de Transferts Inter-Dépôts Atomiques (/transferts)',
             fileName: 'uasz_hd_12_transferts.png',
             role: 'Gestionnaire de Stock et Administrateur.',
-            desc: 'Permet d’acheminer des lots entre l’Entrepôt Central Boutout, le Dépôt Tilène et le Magasin Principal Escale avec numéro de bordereau (TRF-2026-XXXX) et suivi des trajets inter-sites.',
-            tech: 'Transaction atomique débitant le dépôt source et créditant simultanément le dépôt destination.',
+            desc: 'Gère le réapprovisionnement interne entre l’Entrepôt Central Boutout, le Dépôt Tilène et le Magasin Principal Escale avec bordereau numéroté TRF-2026-XXXX.',
+            tech: 'Débite le dépôt expéditeur et crédite le dépôt destinataire au sein d’une seule transaction SQL.',
           }),
           pageBreak(),
 
-          ...annexeInterface({
-            code: 'Capture A.13',
+          ...fullPageCapture({
+            num: '13',
+            figNum: 27,
             title: 'Gestion des Entrepôts et Magasins de Stockage (/depots)',
             fileName: 'uasz_hd_13_depots.png',
             role: 'Administrateur et Gestionnaire de Stock.',
-            desc: 'Administre les sites géographiques de la quincaillerie à Ziguinchor, leur adresse, leur statut opérationnel et le volume d’articles hébergés dans chacun.',
-            tech: 'Connecté aux endpoints sécurisés GET, POST et PUT /api/depots.',
+            desc: 'Présente en cartes claires chaque site physique de Ziguinchor avec son adresse, son état actif et le volume total d’articles entreposés.',
+            tech: 'Connecté aux routes sécurisées GET, POST et PUT /api/depots.',
           }),
           pageBreak(),
 
-          ...annexeInterface({
-            code: 'Capture A.14',
-            title: 'Classification par Familles et Sous-Familles (/categories)',
+          ...fullPageCapture({
+            num: '14',
+            figNum: 28,
+            title: 'Classification par Familles et Sous-Familles de Matériaux (/categories)',
             fileName: 'uasz_hd_14_categories.png',
             role: 'Administrateur, Gestionnaire de Stock, Vendeur et Client.',
-            desc: 'Structure le catalogue en grandes familles techniques du bâtiment (Matériaux, Plomberie, Électricité, Peinture, Outillage, Fixations) et sous-familles associées.',
-            tech: 'Relation hiérarchique Famille -> SousFamille -> Produit gérée via /api/produits/familles.',
+            desc: 'Organise l’offre en grandes familles techniques (Matériaux BTP, Plomberie, Électricité, Peinture, Outillage, Fixations) avec comptage dynamique des articles.',
+            tech: 'Modèle hiérarchique Famille -> SousFamille -> Produit exposé sur /api/produits/familles.',
           }),
           pageBreak(),
 
-          ...annexeInterface({
-            code: 'Capture A.15',
+          ...fullPageCapture({
+            num: '15',
+            figNum: 29,
             title: 'Annuaire et Gestion des Fournisseurs Agréés (/fournisseurs)',
             fileName: 'uasz_hd_15_fournisseurs_annuaire.png',
             role: 'Administrateur, Gestionnaire de Stock et Gestionnaire des Commandes.',
-            desc: 'Répertoire des partenaires industriels (SOCOCIM, CMC, Dangote Cement, Seigneurie Peintures, Africaine de PVC) avec contacts directs (+221) et accès à leurs bons de commande.',
-            tech: 'Interfacé avec /api/fournisseurs et validé par schémas Zod.',
+            desc: 'Centralise les fiches partenaires (SOCOCIM, CMC, Dangote Cement, Seigneurie Peintures, Africaine de PVC) avec interlocuteurs, téléphones (+221) et commandes rattachées.',
+            tech: 'Interfacé avec /api/fournisseurs et validé par schémas déclaratifs Zod.',
           }),
           pageBreak(),
 
-          ...annexeInterface({
-            code: 'Capture A.16',
+          ...fullPageCapture({
+            num: '16',
+            figNum: 30,
             title: 'Espace Gestionnaire des Commandes — Tour de Contrôle Achats',
             fileName: 'uasz_hd_16_commandes_dashboard.png',
-            role: 'Gestionnaire des Commandes (commandes@stockpro.sn — Charte Violette & 6 menus).',
-            desc: 'Affiche les KPIs du pipeline d’approvisionnement (En attente, En préparation, Livrées & Soldées, montant total de 2 180 000 FCFA), les filtres rapides et les actions de validation et paiement Wave/OM.',
-            tech: 'Propulsé par CommandesDashboard.tsx et protégé par RBAC serveur.',
+            role: 'Gestionnaire des Commandes (commandes@stockpro.sn — Charte Violette et 6 rubriques).',
+            desc: 'Regroupe les 5 KPIs d’approvisionnement (En attente, En préparation, Soldées, volume de 2 180 000 FCFA), les filtres rapides et le règlement fournisseur par Wave / Orange Money.',
+            tech: 'Propulsé par CommandesDashboard.tsx et contrôlé par RBAC serveur.',
           }),
           pageBreak(),
 
-          ...annexeInterface({
-            code: 'Capture A.17',
+          ...fullPageCapture({
+            num: '17',
+            figNum: 31,
             title: 'Gestion des Bons de Commande Fournisseurs & Export PDF (/commandes)',
             fileName: 'uasz_hd_17_bons_commande.png',
             role: 'Administrateur, Gestionnaire des Commandes et Gestionnaire de Stock.',
-            desc: 'Gère le cycle complet des commandes fournisseurs multi-lignes, l’édition du bon officiel en PDF et la réception physique incrémentant automatiquement les stocks.',
-            tech: 'Génération PDF dynamique via PDFKit et mise à jour transactionnelle StockDepot au statut RECU.',
+            desc: 'Permet d’émettre des bons multi-lignes, de suivre leur avancement, d’exporter le PDF officiel prêt à signer et de réceptionner physiquement la livraison en stock.',
+            tech: 'Génération PDF via PDFKit et incrémentation automatique de StockDepot au passage à RECU.',
           }),
           pageBreak(),
 
-          ...annexeInterface({
-            code: 'Capture A.18',
+          ...fullPageCapture({
+            num: '18',
+            figNum: 32,
             title: 'Portail Fournisseur Partenaire B2B Exclusif',
             fileName: 'uasz_hd_18_fournisseur_portail.png',
-            role: 'Fournisseur Partenaire (Charte Ambre & menu B2B restreint à 4 rubriques).',
-            desc: 'Offre au fournisseur une visibilité en direct sur les niveaux de stock et ruptures de ses seuls articles déposés à Ziguinchor ainsi que le suivi de ses commandes reçues.',
-            tech: 'Isolation stricte des données par filtrage sur le fournisseurId rattaché au compte connecté.',
+            role: 'Fournisseur Partenaire sous contrat (Charte Ambre et barre latérale limitée à 4 menus B2B).',
+            desc: 'Donne au fournisseur une visibilité transparente sur les disponibilités et ruptures de ses propres articles déposés à Ziguinchor ainsi que sur ses bons de commande reçus.',
+            tech: 'Cloisonnement strict filtrant toutes les données sur le fournisseurId du compte connecté.',
           }),
           pageBreak(),
 
-          ...annexeInterface({
-            code: 'Capture A.19',
+          ...fullPageCapture({
+            num: '19',
+            figNum: 33,
             title: 'Espace Client BTP — Boutique Express en Ligne',
             fileName: 'uasz_hd_19_client_dashboard.png',
-            role: 'Client BTP / Entrepreneur de chantier (client@gmail.com — Charte Bleu Océan & 4 menus).',
-            desc: 'Permet au client de consulter ses statistiques d’achats, rechercher rapidement des matériaux de construction, vérifier les disponibilités en direct et régler par Wave ou Orange Money.',
-            tech: 'Verrouillage complet de toutes les routes internes d’administration et de coûts d’achat.',
+            role: 'Client BTP / Entrepreneur de chantier (client@gmail.com — Charte Bleu Océan et 4 rubriques).',
+            desc: 'Offre un espace d’achat convivial présentant le cumul des commandes du client, la recherche rapide de matériaux, la disponibilité en direct et le paiement mobile Wave / Orange Money.',
+            tech: 'Isolation complète interdisant tout accès aux menus internes d’administration et de marges.',
           }),
           pageBreak(),
 
-          ...annexeInterface({
-            code: 'Capture A.20',
+          ...fullPageCapture({
+            num: '20',
+            figNum: 34,
             title: 'Catalogue Public & Tarifs — Vue Client BTP (/produits)',
             fileName: 'uasz_hd_20_client_catalogue.png',
-            role: 'Client BTP parcourant les rayons en ligne.',
-            desc: 'Présente la grille illustrée des matériaux avec tarifs publics TTC en FCFA et achat mobile direct, sans aucun bouton d’édition ou de suppression interne.',
-            tech: 'Rendu adaptatif sécurisé selon user.role === Role.USER.',
+            role: 'Client BTP consultant les prix publics TTC en ligne.',
+            desc: 'Affiche la grille illustrée des matériaux avec disponibilités réelles et tarifs en FCFA pour commander à distance, sans aucun bouton de modification interne.',
+            tech: 'Adaptation automatique des droits d’affichage selon user.role === Role.USER.',
           }),
           pageBreak(),
 
-          ...annexeInterface({
-            code: 'Capture A.21',
+          ...fullPageCapture({
+            num: '21',
+            figNum: 35,
             title: 'Module Avis Clients, Réponses Vendeur & Gestion des Litiges (/litiges-avis)',
             fileName: 'uasz_hd_21_avis_litiges.png',
-            role: 'Client (dépôt), Vendeur (réponse), Gest. Commandes et Administrateur (résolution).',
-            desc: 'Centralise les notes sur 5 étoiles, les commentaires vérifiés, les réponses commerciales et l’instruction des dossiers de litiges par niveau de priorité.',
-            tech: 'Connecté aux routes /api/avis et /api/litiges.',
+            role: 'Client (évaluation), Vendeur (réponse commerciale), Gest. Commandes et Administrateur (arbitrage).',
+            desc: 'Réunit les évaluations étoilées sur les matériaux, les réponses du magasin et le suivi structuré des dossiers de litiges jusqu’à leur résolution.',
+            tech: 'S’appuie sur les tables AvisClient et Litige via /api/avis et /api/litiges.',
           }),
           pageBreak(),
 
-          ...annexeInterface({
-            code: 'Capture A.22',
+          ...fullPageCapture({
+            num: '22',
+            figNum: 36,
             title: 'Centre de Rapports Analytiques & Exports PDF / Excel (/rapports)',
             fileName: 'uasz_hd_22_rapports.png',
             role: 'Administrateur et Gestionnaire de Stock.',
-            desc: 'Fournit les synthèses financières, taux de rotation par catégorie et boutons d’exportation officielle d’inventaire au format Excel (.xlsx) et PDF.',
-            tech: 'Généré côté serveur via ExcelJS et PDFKit sur /api/rapports/*.',
+            desc: 'Fournit les bilans financiers, la valorisation globale du stock, l’analyse par rayon et le téléchargement en un clic des rapports officiels en Excel (.xlsx) et PDF.',
+            tech: 'Généré côté serveur par ExcelJS et PDFKit sur les routes /api/rapports/*.',
           }),
           pageBreak(),
 
-          ...annexeInterface({
-            code: 'Capture A.23',
+          ...fullPageCapture({
+            num: '23',
+            figNum: 37,
             title: 'Administration des Comptes Utilisateurs & Validation RBAC (/utilisateurs)',
             fileName: 'uasz_hd_23_utilisateurs.png',
-            role: 'Strictement réservé à l’Administrateur.',
-            desc: 'Liste tous les comptes, permet d’activer en un clic les inscriptions en attente, d’attribuer les 6 rôles métiers et de suspendre un accès.',
-            tech: 'Protégé par authenticateJWT + requireRole("ADMIN") avec exclusion systématique des hash de mots de passe.',
+            role: 'Strictement réservé à l’Administrateur système.',
+            desc: 'Permet de visualiser tous les comptes, d’approuver et activer en un clic les inscriptions en attente, d’attribuer les 6 rôles métiers et de désactiver un accès.',
+            tech: 'Protégé par authenticateJWT + requireRole("ADMIN") avec masquage systématique des hash.',
           }),
           pageBreak(),
 
-          ...annexeInterface({
-            code: 'Capture A.24',
+          ...fullPageCapture({
+            num: '24',
+            figNum: 38,
             title: 'Paramètres Système, QR Code Officiel & Mobile Money (/parametres)',
             fileName: 'uasz_hd_24_parametres.png',
             role: 'Strictement réservé à l’Administrateur.',
-            desc: 'Réunit en 4 onglets l’identité légale de la quincaillerie, l’affiche QR Code officielle haute résolution téléchargeable, les règles globales d’alertes et la configuration Wave / Orange Money.',
-            tech: 'Encodage QR vectoriel via la bibliothèque qrcode.',
+            desc: 'Organisé en 4 onglets : identité légale de la quincaillerie, affiche QR Code officielle haute résolution téléchargeable, politique globale d’alertes et configuration Wave / Orange Money.',
+            tech: 'Génération vectorielle dynamique du QR Code via la bibliothèque qrcode.',
           }),
           pageBreak(),
 
-          ...annexeInterface({
-            code: 'Capture A.25',
+          ...fullPageCapture({
+            num: '25',
+            figNum: 39,
             title: 'Adaptation Mobile Responsive sur Smartphone (Format Tactile 430 px)',
             fileName: 'uasz_hd_25_responsive_mobile.png',
-            role: 'Tous les acteurs en mobilité (dépôt, comptoir ou chantier) sur smartphone 4G/Wi-Fi.',
-            desc: 'Démontre le repli automatique des grilles sans aucun débordement horizontal et le remplacement de la barre latérale fixe par un bouton menu tiroir tactile.',
-            tech: 'Media queries CSS responsives (@media max-width: 1024px / 640px).',
-            imgW: 235,
-            imgH: 470,
+            role: 'Vendeur, Gestionnaire ou Client BTP en mobilité sur smartphone 4G / Wi-Fi.',
+            desc: 'Illustre l’adaptation automatique sans aucun débordement horizontal, l’empilement lisible des cartes et le bouton menu hamburger ouvrant le tiroir latéral tactile.',
+            tech: 'Assuré par les règles CSS responsives (@media max-width: 1024px / 640px).',
+            imgW: 255,
+            imgH: 510,
           }),
           pageBreak(),
 
-          ...annexeInterface({
-            code: 'Capture A.26',
-            title: 'Portail Technique Interactif OpenAPI 3.0 / Swagger UI (/api-docs)',
+          ...fullPageCapture({
+            num: '26',
+            figNum: 40,
+            title: 'Portail Interactif de Documentation API OpenAPI 3.0 / Swagger (/api-docs)',
             fileName: 'uasz_hd_26_swagger_openapi.png',
             role: 'Développeurs, auditeurs techniques et membres du jury.',
-            desc: 'Expose de manière interactive toutes les routes RESTful (Authentification, Produits, Mouvements, Commandes, Alertes, Wave), leurs schémas JSON et le test direct avec jeton Bearer JWT.',
-            tech: 'Propulsé par swagger-ui-express à partir du contrat backend/openapi.yaml.',
+            desc: 'Expose l’intégralité des endpoints RESTful par module (Authentification, Produits, Mouvements, Commandes, Alertes, Wave) et permet l’exécution interactive avec jeton JWT.',
+            tech: 'Servi par swagger-ui-express à partir de la spécification backend/openapi.yaml.',
           }),
+
+          pageBreak(),
+
+          // ───────────────────────────────────────────────────────────────────
+          // 4.5 TESTS UNITAIRES, D'INTÉGRATION ET VALIDATION FONCTIONNELLE
+          // ───────────────────────────────────────────────────────────────────
+          h2('4.5 Tests unitaires, d’intégration automatisés et validation fonctionnelle'),
+          p('La fiabilité de la plateforme est attestée par 26 tests automatisés exécutés avec Vitest et Supertest (100 % de réussite sans aucune régression), complétés par notre campagne de tests fonctionnels sur les six profils :'),
+
+          academicTable(
+            ['Fichier de suite de tests', 'Vérifications automatisées exécutées', 'Score', 'Statut'],
+            [
+              ['tests/unit/alerteService.test.ts', 'Détection unitaire des seuils minimums, péremptions proches et canaux Email/SMS.', '3 / 3', 'Validé (100 %)'],
+              ['tests/unit/waveService.test.ts', 'Création de session Wave Checkout, numéros +221, signatures webhooks et erreurs.', '6 / 6', 'Validé (100 %)'],
+              ['tests/integration/auth.test.ts', 'Connexion JWT valide (200), mot de passe erroné (401), compte inactif (403) et /auth/me.', '6 / 6', 'Validé (100 %)'],
+              ['tests/integration/produits.test.ts', 'Lecture catalogue, création autorisée ADMIN (201) et VENDEUR (201), rejet USER (403).', '6 / 6', 'Validé (100 %)'],
+              ['tests/integration/mouvements.test.ts', 'Entrée de stock (201), sortie valide (201), rejet stock insuffisant ACID (400).', '5 / 5', 'Validé (100 %)'],
+              ['TOTAL SUITE AUTOMATISÉE', '5 suites complètes exécutées en moins de 2 secondes', '26 / 26', 'SUCCÈS (100 %)'],
+            ],
+            [29, 43, 12, 16]
+          ),
+
+          academicTable(
+            ['ID', 'Scénario fonctionnel testé', 'Profil / Entrée', 'Résultat observé', 'Statut'],
+            [
+              ['T01', 'Isolation des 6 espaces métiers', 'Connexion des 6 comptes types', 'Menus, couleurs et routes propres à chaque rôle', 'SUCCÈS'],
+              ['T02', 'Ajout produit par le Vendeur', 'VENDEUR -> + Nouveau Produit', 'Création HTTP 201 et initialisation des 3 dépôts', 'SUCCÈS'],
+              ['T03', 'Protection RBAC du catalogue', 'Client USER -> POST /api/produits', 'Blocage immédiat HTTP 403 Accès refusé', 'SUCCÈS'],
+              ['T04', 'Vente comptoir ACID & Reçu', 'Vendeur : 5 sacs Ciment (Wave)', 'Déduction atomique du stock et ticket REC-XXXX', 'SUCCÈS'],
+              ['T05', 'Anti-stock négatif (Rollback)', 'Quantité > solde réel du dépôt', 'Vente bloquée (HTTP 400), stock intact en base', 'SUCCÈS'],
+              ['T06', 'Transfert inter-dépôts atomique', 'Boutout -> Magasin Escale (30 u.)', 'Débit source et crédit destination simultanés', 'SUCCÈS'],
+              ['T07', 'Centre des Alertes & Règles', '/alertes (Rupture & Péremption)', 'Affichage temps réel, règle créée et acquittée', 'SUCCÈS'],
+              ['T08', 'Validation inscription par Admin', 'Nouveau compte sur /login', 'Bloqué (403) avant Admin puis actif après accord', 'SUCCÈS'],
+            ],
+            [8, 27, 24, 29, 12]
+          ),
+
+          pageBreak(),
+
+          // ───────────────────────────────────────────────────────────────────
+          // CHAPITRE 5 : CONCLUSION GÉNÉRALE & BIBLIOGRAPHIE
+          // ───────────────────────────────────────────────────────────────────
+          h1('5. Conclusion'),
+          h2('5.1 Bilan'),
+          p('Ce projet opérationnel de fin de cycle Licence en Ingénierie Informatique nous a permis de concevoir, développer, tester et préparer pour le déploiement Cloud la plateforme complète « StockPro Ziguinchor », répondant concrètement aux enjeux de modernisation des quincailleries multi-dépôts en Casamance. Tous les objectifs fixés ont été atteints : six interfaces métiers entièrement différenciées, capacité d’ajout de nouveaux produits par le Vendeur Comptoir, gestion transactionnelle ACID des stocks et transferts, Centre des Alertes proactif, prise en charge des règlements Wave et Orange Money, génération documentaire QR/PDF/Excel et validation par 26 tests automatisés.'),
+          p('Sur le plan académique, ce travail réalisé en binôme sous la direction de M. NIANG a renforcé notre maîtrise pratique du Génie Logiciel : modélisation UML rigoureuse (14 diagrammes), architecture TypeScript Full-Stack, sécurité RBAC et assurance qualité.'),
+
+          h2('5.2 Difficultés rencontrées'),
+          bullet('Assurer la cohérence simultanée des soldes entre plusieurs dépôts sans risque de stock négatif, résolue par l’utilisation systématique des transactions atomiques Prisma ($transaction).', '1. Concurrence et intégrité multi-dépôts :'),
+          bullet('Offrir six expériences utilisateurs réellement distinctes tout en garantissant une lisibilité optimale sur ordinateur portable comme sur smartphone, résolue par une architecture de navigation dynamique par rôle et des grilles CSS adaptatives.', '2. Cloisonnement multi-profils et ergonomie responsive :'),
+          bullet('Réunir l’application React et l’API Express + Prisma Linux au sein d’une architecture Cloud autonome, résolue par un serveur unifié et un pipeline Serverless Node 22.', '3. Packaging Cloud Full-Stack unifié :'),
+
+          h2('5.3 Perspectives'),
+          bullet('Connexion directe aux API marchandes officielles de production Wave Business et Sonatel Orange Money WebPay pour un déploiement pilote en quincaillerie à Ziguinchor.', '1. Raccordement financier de production :'),
+          bullet('Implémentation d’un mode Progressive Web App (PWA Offline-First) autorisant la continuité des ventes au comptoir lors d’une coupure passagère d’internet.', '2. Mode hors-ligne résilient :'),
+          bullet('Intégration d’un module d’apprentissage automatique anticipant les besoins saisonniers en matériaux de construction selon l’historique des ventes.', '3. Prévision intelligente des réapprovisionnements :'),
+
+          h2('Bibliographie et Webographie'),
+          bullet('Pressman, R. S. (2020). Software Engineering: A Practitioner’s Approach (9th ed.). McGraw-Hill Education.'),
+          bullet('Martin, R. C. (2018). Clean Architecture: A Craftsman’s Guide to Software Structure and Design. Prentice Hall.'),
+          bullet('Audibert, L. (2019). UML 2 : De l’apprentissage à la pratique. Éditions Ellipses.'),
+          bullet('Canevas officiel des Projets Opérationnels et Rapports de Stage — Département Informatique, UFR ST, Université Assane Seck de Ziguinchor (2025-2026).'),
+          bullet('Documentations techniques officielles : React 18 (https://react.dev), TypeScript (https://www.typescriptlang.org), Prisma ORM (https://www.prisma.io/docs) et Vitest (https://vitest.dev).'),
         ],
       },
     ],
   });
 
-  const buffer = await Packer.toBuffer(doc);
+  // ── POST-TRAITEMENT OPENXML : LANGUE FRANÇAISE fr-FR PARTOUT & ZÉRO SOULIGNEMENT ROUGE WORD ──
+  const rawBuffer = await Packer.toBuffer(doc);
+  const zip = await JSZip.loadAsync(rawBuffer);
+
+  for (const xmlPath of ['word/styles.xml', 'word/document.xml', 'word/header1.xml', 'word/footer1.xml']) {
+    const file = zip.file(xmlPath);
+    if (file) {
+      let content = await file.async('string');
+      content = content.replace(/en-US/g, 'fr-FR');
+      if (xmlPath === 'word/styles.xml' && !content.includes('w:lang')) {
+        content = content.replace(
+          /<w:rPrDefault><w:rPr>/,
+          '<w:rPrDefault><w:rPr><w:lang w:val="fr-FR" w:eastAsia="fr-FR" w:bidi="ar-SA"/>'
+        );
+      }
+      zip.file(xmlPath, content);
+    }
+  }
+
+  const settingsFile = zip.file('word/settings.xml');
+  if (settingsFile) {
+    let settingsXml = await settingsFile.async('string');
+    if (!settingsXml.includes('hideSpellingErrors')) {
+      settingsXml = settingsXml.replace(
+        /<\/w:settings>/,
+        '<w:hideSpellingErrors/><w:hideGrammaticalErrors/></w:settings>'
+      );
+    }
+    zip.file('word/settings.xml', settingsXml);
+  }
+
+  const finalBuffer = await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' });
+
   for (const outPath of OUTPUT_PATHS) {
     try {
       fs.mkdirSync(path.dirname(outPath), { recursive: true });
-      fs.writeFileSync(outPath, buffer);
-      console.log(`Saved exact UASZ report (${Math.round(buffer.length / 1024)} KB) -> ${outPath}`);
+      fs.writeFileSync(outPath, finalBuffer);
+      console.log(`Saved clean fr-FR Giant-Print UASZ report (${Math.round(finalBuffer.length / 1024)} KB) -> ${outPath}`);
     } catch (err) {
       console.warn(`Could not write to ${outPath}:`, err.message);
     }
   }
-  console.log('EXACT OFFICIAL UASZ TEMPLATE REPORT GENERATED SUCCESSFULLY!');
+  console.log('DEFINITIVE UASZ REPORT (1 PAGE PER DIAGRAM, GIANT TEXT, ZERO RED) GENERATED!');
 }
 
-buildExactUASZReport().catch((err) => {
+buildDefinitiveUASZReport().catch((err) => {
   console.error(err);
   process.exit(1);
 });

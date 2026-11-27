@@ -8,33 +8,33 @@ const TEMP_HTML = path.join(__dirname, 'temp_uasz_hd_diag.html');
 
 if (!fs.existsSync(CAPTURES_DIR)) fs.mkdirSync(CAPTURES_DIR, { recursive: true });
 
-// 14 Diagrammes complets Génie Logiciel & UML (Modèle officiel UASZ)
-// Dimensions calibrées au ratio exact de chaque graphe + polices 19-21px GRAS + Retina 2x !
+// 14 Diagrammes UML & Génie Logiciel — Orthographe française accentuée impeccable,
+// ZÉRO écriture rouge, polices GÉANTES (22px-24px Gras) et cadrage plein écran Retina 2x !
 const diagrams = [
   {
     name: 'uasz_diag_01_scrum_kanban.png',
-    title: 'Diagramme 01 — Planification Agile Scrum & Flux Kanban en 4 Sprints',
-    width: 1220,
-    height: 430,
-    fontSize: '19px',
+    title: 'Diagramme 01 — Planification Agile Scrum & Suivi Kanban (4 Sprints)',
+    width: 1100,
+    height: 460,
+    fontSize: '22px',
     code: `
 flowchart LR
-    S1["<b>SPRINT 1 (Sem. 1-2)</b><br/>Enquete Ziguinchor<br/>Cahier des Charges<br/>UML & Schema Prisma"] ==> S2["<b>SPRINT 2 (Sem. 3-4)</b><br/>API Express & JWT<br/>RBAC 6 Roles Metiers<br/>Catalogue & Multi-Depots"]
-    S2 ==> S3["<b>SPRINT 3 (Sem. 5-6)</b><br/>Caisse Vendeur ACID<br/>Ajout Produit Vendeur<br/>Alertes & Wave / OM"]
-    S3 ==> S4["<b>SPRINT 4 (Sem. 7-8)</b><br/>6 Interfaces Dediees<br/>26 Tests Vitest (100%)<br/>Deploiement Cloud"]
-    classDef sp fill:#FDF2F6,stroke:#1E3A8A,stroke-width:3px,color:#0F172A;
+    S1["<b>SPRINT 1 (Sem. 1–2)</b><br/>Enquête à Ziguinchor<br/>Cahier des charges<br/>UML & Schéma Prisma"] ==> S2["<b>SPRINT 2 (Sem. 3–4)</b><br/>API Express & JWT<br/>RBAC 6 Rôles Métiers<br/>Catalogue & Multi-Dépôts"]
+    S2 ==> S3["<b>SPRINT 3 (Sem. 5–6)</b><br/>Caisse Vendeur ACID<br/>Ajout Produit Vendeur<br/>Alertes & Wave / OM"]
+    S3 ==> S4["<b>SPRINT 4 (Sem. 7–8)</b><br/>6 Interfaces Dédiées<br/>26 Tests Vitest (100 %)<br/>Déploiement Cloud"]
+    classDef sp fill:#EFF6FF,stroke:#1E3A8A,stroke-width:3.5px,color:#0F172A;
     class S1,S2,S3,S4 sp;
 `,
   },
   {
     name: 'uasz_diag_02_cas_utilisation_global.png',
-    title: 'Diagramme 02 — Diagramme Global des Cas d Utilisation UML (6 Acteurs)',
-    width: 1180,
-    height: 820,
-    fontSize: '19px',
+    title: 'Diagramme 02 — Diagramme Global des Cas d’Utilisation UML (6 Acteurs)',
+    width: 1120,
+    height: 860,
+    fontSize: '21px',
     code: `
 flowchart LR
-    subgraph Acteurs ["Les 6 Acteurs Metiers"]
+    subgraph Acteurs ["Les 6 Acteurs Métiers"]
         direction TB
         A_Admin["<b>Administrateur</b>"]
         A_Gest["<b>Gestionnaire Stock</b>"]
@@ -46,17 +46,17 @@ flowchart LR
 
     subgraph Systeme ["Plateforme StockPro Ziguinchor"]
         direction TB
-        UC1(["S authentifier & Session JWT"])
-        UC2(["Gerer Utilisateurs & Activer Comptes"])
-        UC3(["Ajouter & Modifier Produits Catalogue"])
-        UC4(["Enregistrer Vente Caisse & Ticket"])
-        UC5(["Gerer Entrees, Sorties & Transferts"])
-        UC6(["Configurer & Acquitter Alertes"])
-        UC7(["Piloter Bons de Commande & PDF"])
-        UC8(["Suivre Ses Produits & Ruptures"])
-        UC9(["Acheter en Boutique & Avis Clients"])
-        UC10(["Regler via Wave / Orange Money / Especes"])
-        UC11(["Consulter Rapports & Parametres"])
+        UC1(["<b>S’authentifier & Session JWT</b>"])
+        UC2(["<b>Gérer Utilisateurs & Activer Comptes</b>"])
+        UC3(["<b>Ajouter & Modifier Produits Catalogue</b>"])
+        UC4(["<b>Enregistrer Vente Caisse & Ticket</b>"])
+        UC5(["<b>Gérer Entrées, Sorties & Transferts</b>"])
+        UC6(["<b>Configurer & Acquitter Alertes</b>"])
+        UC7(["<b>Piloter Bons de Commande & PDF</b>"])
+        UC8(["<b>Suivre Ses Produits & Disponibilités</b>"])
+        UC9(["<b>Acheter en Boutique & Avis Clients</b>"])
+        UC10(["<b>Régler par Wave / Orange Money / Espèces</b>"])
+        UC11(["<b>Consulter Rapports & Paramètres</b>"])
     end
 
     A_Admin --> UC1 & UC2 & UC3 & UC5 & UC6 & UC7 & UC11
@@ -70,48 +70,48 @@ flowchart LR
     UC9 -.->|include| UC10
     UC7 -.->|include| UC10
 
-    classDef actor fill:#EFF6FF,stroke:#1D4ED8,stroke-width:3px,color:#1E3A8A;
-    classDef uc fill:#FDF2F6,stroke:#C96C8E,stroke-width:2.5px,color:#0F172A;
+    classDef actor fill:#DBEAFE,stroke:#1E3A8A,stroke-width:3px,color:#0F172A;
+    classDef uc fill:#F0FDF4,stroke:#14532D,stroke-width:3px,color:#0F172A;
     class A_Admin,A_Gest,A_Vend,A_Cmd,A_Four,A_Cli actor;
     class UC1,UC2,UC3,UC4,UC5,UC6,UC7,UC8,UC9,UC10,UC11 uc;
 `,
   },
   {
     name: 'uasz_diag_03_uc_vendeur_detail.png',
-    title: 'Diagramme 03 — Cas d Utilisation Detaille : Espace Vendeur Comptoir',
-    width: 1180,
-    height: 580,
-    fontSize: '20px',
+    title: 'Diagramme 03 — Cas d’Utilisation Détaillé : Espace Vendeur Comptoir',
+    width: 1100,
+    height: 620,
+    fontSize: '22px',
     code: `
 flowchart LR
     V["<b>Vendeur Comptoir</b><br/>(vendeur@stockpro.sn)"]
 
-    subgraph EspVend ["Perimetre Autorise Espace Vendeur (RBAC)"]
-        U_Cat(["Consulter Disponibilite Multi-Depots"])
+    subgraph EspVend ["Périmètre Autorisé Espace Vendeur (RBAC)"]
+        U_Cat(["<b>Consulter Disponibilité Multi-Dépôts</b>"])
         U_Add(["<b>Ajouter un Nouveau Produit (+ Catalogue)</b>"])
-        U_Mod(["Modifier Fiche / Photo / QR Rayon"])
-        U_Sale(["Enregistrer Vente Caisse Comptoir"])
-        U_Pay(["Encaisser Wave / Orange Money / Especes"])
-        U_Rec(["Imprimer Recu Officiel REC-XXXX"])
-        U_Avis(["Repondre aux Avis Clients"])
+        U_Mod(["<b>Modifier Fiche / Photo / QR Rayon</b>"])
+        U_Sale(["<b>Enregistrer Vente Caisse Comptoir</b>"])
+        U_Pay(["<b>Encaisser Wave / Orange Money / Espèces</b>"])
+        U_Rec(["<b>Imprimer Reçu Officiel REC-XXXX</b>"])
+        U_Avis(["<b>Répondre aux Avis Clients</b>"])
     end
 
     V ==> U_Cat & U_Add & U_Mod & U_Sale & U_Avis
     U_Sale -.->|include| U_Pay
     U_Sale -.->|include| U_Rec
 
-    classDef vend fill:#DDF4E8,stroke:#15803D,stroke-width:3px,color:#14532D;
-    classDef ucV fill:#FFFCFD,stroke:#15803D,stroke-width:2.5px,color:#0F172A;
+    classDef vend fill:#DCFCE7,stroke:#14532D,stroke-width:3.5px,color:#0F172A;
+    classDef ucV fill:#F8FAFC,stroke:#1E3A8A,stroke-width:3px,color:#0F172A;
     class V vend;
     class U_Cat,U_Add,U_Mod,U_Sale,U_Pay,U_Rec,U_Avis ucV;
 `,
   },
   {
     name: 'uasz_diag_04_seq_inscription_admin.png',
-    title: 'Diagramme 04 — Sequence UML : Inscription & Validation par l Administrateur',
-    width: 1180,
-    height: 680,
-    fontSize: '18px',
+    title: 'Diagramme 04 — Séquence UML : Inscription & Validation Administrateur',
+    width: 1100,
+    height: 720,
+    fontSize: '21px',
     code: `
 sequenceDiagram
     autonumber
@@ -121,24 +121,24 @@ sequenceDiagram
     actor Admin as Administrateur
     participant DB as Base Prisma
 
-    Cand->>UI: Remplit formulaire inscription (Nom, Email, Role)
+    Cand->>UI: Soumet formulaire d’inscription (Nom, Email, Rôle)
     UI->>API: POST /api/auth/register
-    API->>DB: Hasher Bcrypt (10 tours) & INSERT User (actif = false)
-    DB-->>API: Compte cree verrouille
-    API-->>UI: HTTP 201 ("Compte en attente de validation Admin")
-    Note over Cand,API: Toute connexion renvoie HTTP 403 tant que actif = false
+    API->>DB: Hachage Bcrypt (10 tours) & INSERT User (actif = false)
+    DB-->>API: Compte créé verrouillé
+    API-->>UI: HTTP 201 (Compte en attente de validation Admin)
+    Note over Cand,API: Connexion bloquée (HTTP 403) tant que actif = false
     Admin->>API: PUT /api/utilisateurs/:id (actif = true)
     API->>DB: UPDATE User SET actif = true
-    DB-->>API: Compte active en base
-    API-->>Admin: Confirmation d activation immediate
+    DB-->>API: Compte activé en base
+    API-->>Admin: Confirmation d’activation immédiate
 `,
   },
   {
     name: 'uasz_diag_05_seq_ajout_produit_vendeur.png',
-    title: 'Diagramme 05 — Sequence UML : Ajout d un Produit par le Vendeur Comptoir',
-    width: 1200,
-    height: 720,
-    fontSize: '18px',
+    title: 'Diagramme 05 — Séquence UML : Ajout d’un Produit par le Vendeur',
+    width: 1120,
+    height: 760,
+    fontSize: '21px',
     code: `
 sequenceDiagram
     autonumber
@@ -148,129 +148,129 @@ sequenceDiagram
     participant Ctrl as POST /api/produits
     participant DB as Base Prisma
 
-    Vend->>Form: Clique "+ Nouveau Produit" & saisit Nom, Prix, Seuil, Photo
+    Vend->>Form: Clique + Nouveau Produit & saisit Nom, Prix, Seuil, Photo
     Form->>Auth: POST /api/produits (Bearer JWT VENDEUR)
-    Auth->>Auth: Verifier role dans [ADMIN, GESTIONNAIRE, VENDEUR]
-    alt Role non autorise (Client USER ou FOURNISSEUR)
-        Auth-->>Form: HTTP 403 Forbidden ("Acces refuse")
-    else Role autorise (VENDEUR, GESTIONNAIRE ou ADMIN)
-        Auth->>Ctrl: Requete validee par Schema Zod
-        Ctrl->>DB: Generer/Verifier Code EAN (604XXXXXXXXX)
+    Auth->>Auth: Vérifier rôle dans [ADMIN, GESTIONNAIRE, VENDEUR]
+    alt Rôle non autorisé (Client USER ou FOURNISSEUR)
+        Auth-->>Form: HTTP 403 Forbidden (Accès refusé)
+    else Rôle autorisé (VENDEUR, GESTIONNAIRE ou ADMIN)
+        Auth->>Ctrl: Requête validée par Schéma Zod
+        Ctrl->>DB: Générer / Vérifier Code EAN (604XXXXXXXXX)
         Ctrl->>DB: INSERT INTO Produit (nom, prixAchat, prixVente, stockMin)
-        Ctrl->>DB: Initialiser StockDepot sur les 3 depots actifs
-        DB-->>Ctrl: Produit enregistre
+        Ctrl->>DB: Initialiser StockDepot sur les 3 dépôts actifs
+        DB-->>Ctrl: Produit enregistré
         Ctrl-->>Form: HTTP 201 Created (Nouveau Produit)
-        Form-->>Vend: Notification Succes & Mise a jour Catalogue
+        Form-->>Vend: Notification Succès & Mise à jour du Catalogue
     end
 `,
   },
   {
     name: 'uasz_diag_06_seq_vente_caisse.png',
-    title: 'Diagramme 06 — Sequence UML : Vente Comptoir ACID & Detection d Alerte',
-    width: 1200,
-    height: 760,
-    fontSize: '18px',
+    title: 'Diagramme 06 — Séquence UML : Vente Comptoir ACID & Détection d’Alerte',
+    width: 1120,
+    height: 790,
+    fontSize: '21px',
     code: `
 sequenceDiagram
     autonumber
     actor V as Vendeur Comptoir
     participant UI as Interface Caisse
-    participant API as Controleur Mouvements
+    participant API as Contrôleur Mouvements
     participant Alert as AlerteService
     participant DB as Base Prisma ACID
 
-    V->>UI: Selectionne Article, Quantite & Mode (Wave / OM / Especes)
+    V->>UI: Sélectionne Article, Quantité & Mode (Wave / OM / Espèces)
     UI->>API: POST /api/mouvements (Bearer JWT VENDEUR)
     activate API
     API->>DB: Lire StockDepot (produitId, depotId)
-    DB-->>API: Quantite disponible (ex: 25 sacs)
-    alt Quantite demandee > Stock disponible
-        API-->>UI: HTTP 400 Bad Request ("Stock insuffisant - Rollback")
-        UI-->>V: Message d erreur visuel : Vente bloquee
+    DB-->>API: Quantité disponible (ex. 25 sacs)
+    alt Quantité demandée > Stock disponible
+        API-->>UI: HTTP 400 Bad Request (Stock insuffisant — Rollback)
+        UI-->>V: Notification visuelle : Vente refusée
     else Stock suffisant
         Note over API,DB: Transaction Atomique prisma.$transaction
         API->>DB: UPDATE StockDepot SET quantite = quantite - qte
-        API->>DB: INSERT Mouvement (SORTIE, Recu REC-XXXX)
-        DB-->>API: Commit SQL confirme
-        API->>Alert: Verifier si nouveauStock <= stockMin
-        Alert->>DB: Creer Alerte Critique si seuil franchi
-        API-->>UI: HTTP 201 Created + Ticket Recu
+        API->>DB: INSERT Mouvement (SORTIE, Reçu REC-XXXX)
+        DB-->>API: Validation SQL (Commit)
+        API->>Alert: Vérifier si nouveauStock <= stockMin
+        Alert->>DB: Créer Alerte de Seuil si stockMin atteint
+        API-->>UI: HTTP 201 Created + Ticket Reçu
         deactivate API
-        UI-->>V: Affichage Ticket Imprimable & Stock mis a jour
+        UI-->>V: Affichage Ticket Imprimable & Stock mis à jour
     end
 `,
   },
   {
     name: 'uasz_diag_07_activites_metier.png',
-    title: 'Diagramme 07 — Diagramme d Activites UML : Flux Vente, Stock & Alerte',
-    width: 980,
-    height: 880,
-    fontSize: '18px',
+    title: 'Diagramme 07 — Diagramme d’Activités UML : Vente, Stock & Réappro',
+    width: 1020,
+    height: 920,
+    fontSize: '21px',
     code: `
 flowchart TD
-    Start(("<b>DEBUT</b>")) ==> A1["<b>Selectionner l article au comptoir</b><br/>ou cliquer sur + Nouveau Produit"]
-    A1 ==> D1{"<b>Deja au<br/>catalogue ?</b>"}
-    D1 -- "Non" ==> A2["<b>Creer fiche Produit</b><br/>& Code-Barres EAN 604"]
-    A2 ==> A3["<b>Verifier stock du depot</b>"]
-    D1 -- "Oui" ==> A3
-    A3 ==> D2{"<b>Stock >=<br/>Quantite ?</b>"}
-    D2 -- "Non" ==> E1["<b>Bloquer la vente (HTTP 400)</b><br/>Signaler Rupture au Gestionnaire"]
-    E1 ==> Stop1(("<b>FIN ECHEC</b>"))
-    D2 -- "Oui" ==> A4["<b>Encaisser client</b><br/>(Wave / Orange Money / Especes)"]
-    A4 ==> A5["<b>Transaction ACID :</b><br/>Deduire StockDepot + Creer Mouvement"]
-    A5 ==> A6["<b>Editer Recu REC-YYYYMMDD</b>"]
-    A6 ==> D3{"<b>Stock <=<br/>Seuil Min ?</b>"}
-    D3 -- "Oui" ==> A7["<b>Declencher Alerte Critique</b><br/>& Suggerer Commande Fournisseur"]
-    D3 -- "Non" ==> Stop2(("<b>FIN SUCCES</b>"))
-    A7 ==> Stop2
+    Start(("<b>DÉBUT</b>")) --> A1["<b>Sélectionner l’article au comptoir</b><br/>ou cliquer sur + Nouveau Produit"]
+    A1 --> D1{"<b>Déjà au<br/>catalogue ?</b>"}
+    D1 -->|"Non"| A2["<b>Créer fiche Produit</b><br/>& Code-Barres EAN 604"]
+    A2 --> A3["<b>Vérifier le stock du dépôt</b>"]
+    D1 -->|"Oui"| A3
+    A3 --> D2{"<b>Stock >=<br/>Quantité ?</b>"}
+    D2 -->|"Non"| E1["<b>Refuser la vente (HTTP 400)</b><br/>Signaler manque au Gestionnaire"]
+    E1 --> Stop1(("<b>FIN ANNULÉE</b>"))
+    D2 -->|"Oui"| A4["<b>Encaisser le client</b><br/>(Wave / Orange Money / Espèces)"]
+    A4 --> A5["<b>Transaction ACID :</b><br/>Déduire StockDepot + Créer Mouvement"]
+    A5 --> A6["<b>Éditer Reçu Officiel REC-YYYYMMDD</b>"]
+    A6 --> D3{"<b>Stock <=<br/>Seuil Min ?</b>"}
+    D3 -->|"Oui"| A7["<b>Déclencher Alerte de Seuil</b><br/>& Proposer Commande Fournisseur"]
+    D3 -->|"Non"| Stop2(("<b>FIN SUCCÈS</b>"))
+    A7 --> Stop2
 
-    classDef step fill:#FFFCFD,stroke:#1E3A8A,stroke-width:2.5px,color:#0F172A;
-    classDef dec fill:#FDF2F6,stroke:#C96C8E,stroke-width:2.5px,color:#0F172A;
-    classDef ok fill:#DDF4E8,stroke:#15803D,stroke-width:3px,color:#14532D;
-    classDef err fill:#FEE2E2,stroke:#DC2626,stroke-width:2.5px,color:#991B1B;
+    classDef step fill:#F8FAFC,stroke:#1E3A8A,stroke-width:3px,color:#0F172A;
+    classDef dec fill:#EFF6FF,stroke:#1D4ED8,stroke-width:3px,color:#0F172A;
+    classDef ok fill:#DCFCE7,stroke:#14532D,stroke-width:3.5px,color:#0F172A;
+    classDef warn fill:#FEF3C7,stroke:#B45309,stroke-width:3px,color:#0F172A;
     class A1,A2,A3,A4,A5,A6 step;
     class D1,D2,D3 dec;
     class Start,Stop2 ok;
-    class E1,Stop1,A7 err;
+    class E1,Stop1,A7 warn;
 `,
   },
   {
     name: 'uasz_diag_08_etats_transitions.png',
-    title: 'Diagramme 08 — Diagramme d Etats-Transitions UML : Bon de Commande',
-    width: 1220,
-    height: 460,
-    fontSize: '19px',
+    title: 'Diagramme 08 — Diagramme d’États-Transitions UML : Bon de Commande',
+    width: 1120,
+    height: 500,
+    fontSize: '21px',
     code: `
 stateDiagram-v2
     direction LR
-    [*] --> BROUILLON : Creation
+    [*] --> BROUILLON : Création
     BROUILLON --> EN_ATTENTE : Soumission
     BROUILLON --> ANNULE : Abandon
-    EN_ATTENTE --> VALIDE : Validation
-    VALIDE --> EN_PREPARATION : Preparation
-    EN_PREPARATION --> RECU : Reception (+Stock)
+    EN_ATTENTE --> VALIDE : Approbation
+    VALIDE --> EN_PREPARATION : Préparation
+    EN_PREPARATION --> RECU : Réception (+Stock)
     RECU --> SOLDE : Paiement Wave/OM
-    RECU --> LITIGE : Ecart constate
-    LITIGE --> SOLDE : Resolution
+    RECU --> LITIGE : Écart constaté
+    LITIGE --> SOLDE : Résolution
     SOLDE --> [*] : Archivage
     ANNULE --> [*]
 `,
   },
   {
     name: 'uasz_diag_09_architecture_3tiers.png',
-    title: 'Diagramme 09 — Architecture Logicielle 3-Tiers & Chaine de Securite RBAC',
-    width: 1220,
-    height: 480,
-    fontSize: '19px',
+    title: 'Diagramme 09 — Architecture Logicielle 3-Tiers & Sécurité RBAC',
+    width: 1120,
+    height: 520,
+    fontSize: '22px',
     code: `
 flowchart LR
-    subgraph T1 ["TIER 1 : PRESENTATION"]
-        UI["<b>React 18 + TypeScript</b><br/>6 Espaces Metiers Dedies<br/>TanStack Query & Vite 5"]
+    subgraph T1 ["TIER 1 : PRÉSENTATION"]
+        UI["<b>React 18 + TypeScript</b><br/>6 Espaces Métiers Dédiés<br/>TanStack Query & Vite 5"]
     end
 
-    subgraph T2 ["TIER 2 : METIER & SECURITE"]
-        MW["<b>Pipeline Securite Express</b><br/>Helmet -> CORS -> JWT<br/>requireRole(6) -> Zod"]
-        SVC["<b>Services Metiers</b><br/>Mouvements ACID, Alertes<br/>Wave/OM, PDFKit, ExcelJS"]
+    subgraph T2 ["TIER 2 : MÉTIER & SÉCURITÉ"]
+        MW["<b>Pipeline Sécurité Express</b><br/>Helmet -> CORS -> JWT<br/>requireRole(6) -> Zod"]
+        SVC["<b>Services Métiers</b><br/>Mouvements ACID, Alertes<br/>Wave/OM, PDFKit, ExcelJS"]
         MW ==> SVC
     end
 
@@ -281,11 +281,11 @@ flowchart LR
     end
 
     UI <==>|"HTTPS / JSON"| MW
-    SVC <==>|"Requetes Typees"| ORM
+    SVC <==>|"Requêtes Typées"| ORM
 
-    classDef c1 fill:#FDF2F6,stroke:#C96C8E,stroke-width:3px,color:#0F172A;
-    classDef c2 fill:#EFF6FF,stroke:#1D4ED8,stroke-width:3px,color:#1E3A8A;
-    classDef c3 fill:#DDF4E8,stroke:#15803D,stroke-width:3px,color:#14532D;
+    classDef c1 fill:#EFF6FF,stroke:#1E3A8A,stroke-width:3.5px,color:#0F172A;
+    classDef c2 fill:#F8FAFC,stroke:#0369A1,stroke-width:3.5px,color:#0F172A;
+    classDef c3 fill:#DCFCE7,stroke:#14532D,stroke-width:3.5px,color:#0F172A;
     class UI c1;
     class MW,SVC c2;
     class ORM,SGBD c3;
@@ -294,27 +294,27 @@ flowchart LR
   {
     name: 'uasz_diag_10_composants.png',
     title: 'Diagramme 10 — Diagramme de Composants UML (Modulaire Full-Stack)',
-    width: 1180,
-    height: 740,
-    fontSize: '18px',
+    width: 1120,
+    height: 780,
+    fontSize: '21px',
     code: `
 flowchart TD
-    subgraph ClientSPA ["Couche Presentation : Composants React 18 (SPA)"]
-        C_Auth["<b>AuthProvider & ProtectedRoute</b><br/>(6 Espaces Metiers)"]
-        C_Dash["<b>6 Dashboards Specialises</b><br/>(Admin, Gest, Vendeur, Cmd, Fourn, Client)"]
-        C_AlertUI["<b>Centre des Alertes Premium</b><br/>& Modale ProduitForm"]
+    subgraph ClientSPA ["Couche Présentation : Composants React 18 (SPA)"]
+        C_Auth["<b>AuthProvider & ProtectedRoute</b><br/>(6 Espaces Métiers)"]
+        C_Dash["<b>6 Dashboards Spécialisés</b><br/>(Admin, Gest, Vendeur, Cmd, Fourn, Client)"]
+        C_AlertUI["<b>Centre des Alertes</b><br/>& Modale ProduitForm"]
         C_ApiSvc["<b>Client HTTP Axios + JWT</b><br/>& Cache TanStack Query v5"]
     end
 
-    subgraph ServerAPI ["Couche Applicative : Serveur Unifie Node.js / Express"]
-        M_Sec["<b>Middlewares Securite</b><br/>Helmet, CORS, JWT, requireRole, Zod"]
-        R_Core["<b>Controleurs REST</b><br/>Auth, Produits, Mouvements, Depots, Commandes"]
-        S_Alert["<b>AlerteService & Cron</b><br/>(Seuils & Peremptions)"]
+    subgraph ServerAPI ["Couche Applicative : Serveur Unifié Node.js / Express"]
+        M_Sec["<b>Middlewares Sécurité</b><br/>Helmet, CORS, JWT, requireRole, Zod"]
+        R_Core["<b>Contrôleurs REST</b><br/>Auth, Produits, Mouvements, Dépôts, Commandes"]
+        S_Alert["<b>AlerteService & Cron</b><br/>(Seuils & Péremptions)"]
         S_Wave["<b>WaveService & Exports</b><br/>PDFKit / ExcelJS / QRCode"]
         Swag["<b>Swagger OpenAPI 3.0</b><br/>(/api-docs)"]
     end
 
-    subgraph DataLayer ["Couche Persistance & Operateurs Externes"]
+    subgraph DataLayer ["Couche Persistance & Opérateurs Externes"]
         ORM["<b>Prisma Client ORM</b><br/>(Transactions ACID)"]
         DB[("<b>SGBD Relationnel</b><br/>SQLite 3 / PostgreSQL")]
         Ext["<b>Passerelles Mobile Money</b><br/>Wave, Orange Money & SMS"]
@@ -328,9 +328,9 @@ flowchart TD
     ORM <==> DB
     S_Wave ==> Ext
 
-    classDef ui fill:#FDF2F6,stroke:#C96C8E,stroke-width:2.5px,color:#0F172A;
-    classDef api fill:#EFF6FF,stroke:#1D4ED8,stroke-width:2.5px,color:#1E3A8A;
-    classDef db fill:#DDF4E8,stroke:#15803D,stroke-width:2.5px,color:#14532D;
+    classDef ui fill:#EFF6FF,stroke:#1E3A8A,stroke-width:3px,color:#0F172A;
+    classDef api fill:#F8FAFC,stroke:#0369A1,stroke-width:3px,color:#0F172A;
+    classDef db fill:#DCFCE7,stroke:#14532D,stroke-width:3px,color:#0F172A;
     class C_Auth,C_Dash,C_AlertUI,C_ApiSvc ui;
     class M_Sec,R_Core,S_Alert,S_Wave,Swag api;
     class ORM,DB,Ext db;
@@ -339,9 +339,9 @@ flowchart TD
   {
     name: 'uasz_diag_11_packages.png',
     title: 'Diagramme 11 — Diagramme de Packages UML (Organisation du Code)',
-    width: 1180,
-    height: 620,
-    fontSize: '19px',
+    width: 1120,
+    height: 660,
+    fontSize: '21px',
     code: `
 flowchart LR
     subgraph PKG_FRONT ["Package frontend/src"]
@@ -369,18 +369,18 @@ flowchart LR
 
     P_Services -.->|"Appels REST /api/*"| B_Routes
 
-    classDef pf fill:#F5F3FF,stroke:#7C3AED,stroke-width:2.5px,color:#0F172A;
-    classDef pb fill:#EFF6FF,stroke:#1D4ED8,stroke-width:2.5px,color:#1E3A8A;
+    classDef pf fill:#EFF6FF,stroke:#1E3A8A,stroke-width:3px,color:#0F172A;
+    classDef pb fill:#DCFCE7,stroke:#14532D,stroke-width:3px,color:#0F172A;
     class P_Pages,P_Comp,P_Hooks,P_Services pf;
     class B_Routes,B_Mid,B_Svc,B_Cfg,B_Tests pb;
 `,
   },
   {
     name: 'uasz_diag_12_classes.png',
-    title: 'Diagramme 12 — Diagramme de Classes UML Conceptuel (11 Entites)',
-    width: 1280,
-    height: 860,
-    fontSize: '18px',
+    title: 'Diagramme 12 — Diagramme de Classes UML Conceptuel (11 Entités)',
+    width: 1180,
+    height: 880,
+    fontSize: '20px',
     code: `
 classDiagram
     class User {
@@ -447,60 +447,60 @@ classDiagram
         +String statut
     }
 
-    Famille "1" --> "*" Produit : categorise
+    Famille "1" --> "*" Produit : catégorise
     Fournisseur "1" --> "*" Produit : fournit
-    Produit "1" --> "*" StockDepot : reparti
+    Produit "1" --> "*" StockDepot : réparti
     Depot "1" --> "*" StockDepot : stocke
     User "1" --> "*" Mouvement : saisit
     Produit "1" --> "*" Mouvement : impacte
-    Fournisseur "1" --> "*" BonCommande : recoit
+    Fournisseur "1" --> "*" BonCommande : reçoit
     BonCommande "1" --> "1..*" LigneCommande : contient
     Produit "1" --> "*" LigneCommande : vise
     Produit "1" --> "*" Alerte : surveille
-    User "1" --> "*" Litige : suit
+    User "1" --> "*" Litige : traite
 `,
   },
   {
     name: 'uasz_diag_13_objets.png',
-    title: 'Diagramme 13 — Diagramme d Objets UML : Instance de Vente & Alerte',
-    width: 1220,
-    height: 480,
-    fontSize: '19px',
+    title: 'Diagramme 13 — Diagramme d’Objets UML : Instance de Vente & Alerte',
+    width: 1120,
+    height: 500,
+    fontSize: '21px',
     code: `
 flowchart LR
-    U1["<b><u>vendeur1 : User</u></b><br/>nom = Ousmane Fall<br/>role = VENDEUR<br/>actif = true"]
-    M1["<b><u>mouv88 : Mouvement</u></b><br/>type = SORTIE<br/>quantite = 8 sacs<br/>mode = Wave"]
-    P1["<b><u>prodCiment : Produit</u></b><br/>nom = Ciment SOCOCIM 50kg<br/>prixVente = 4800 FCFA<br/>stockMin = 20"]
-    SD1["<b><u>sdEscale : StockDepot</u></b><br/>depot = Magasin Escale<br/><b>quantite = 12 (Sous seuil !)</b>"]
-    AL1["<b><u>alerteCim : Alerte</u></b><br/>type = RUPTURE_IMMINENTE<br/>seuil = 20<br/>active = true"]
+    U1["<b><u>vendeur1 : User</u></b><br/>nom = Ousmane Fall<br/>rôle = VENDEUR<br/>actif = true"]
+    M1["<b><u>mouv88 : Mouvement</u></b><br/>type = SORTIE<br/>quantité = 8 sacs<br/>mode = Wave"]
+    P1["<b><u>prodCiment : Produit</u></b><br/>nom = Ciment SOCOCIM 50 kg<br/>prixVente = 4 800 FCFA<br/>stockMin = 20"]
+    SD1["<b><u>sdEscale : StockDepot</u></b><br/>dépôt = Magasin Escale<br/><b>quantité = 12 (Sous seuil)</b>"]
+    AL1["<b><u>alerteCim : Alerte</u></b><br/>type = SEUIL_MINIMUM<br/>seuil = 20<br/>active = true"]
 
     U1 ==>|"enregistre"| M1
-    M1 ==>|"deduit"| P1
-    P1 ==>|"solde reel"| SD1
-    SD1 ==>|"declenche"| AL1
+    M1 ==>|"déduit"| P1
+    P1 ==>|"solde réel"| SD1
+    SD1 ==>|"active"| AL1
 
-    classDef obj fill:#FFFCFD,stroke:#1E3A8A,stroke-width:3px,color:#0F172A;
-    classDef alertObj fill:#FDF2F6,stroke:#DC2626,stroke-width:3px,color:#991B1B;
+    classDef obj fill:#F8FAFC,stroke:#1E3A8A,stroke-width:3.5px,color:#0F172A;
+    classDef alertObj fill:#FEF3C7,stroke:#14532D,stroke-width:3.5px,color:#0F172A;
     class U1,M1,P1,SD1 obj;
     class AL1 alertObj;
 `,
   },
   {
     name: 'uasz_diag_14_deploiement.png',
-    title: 'Diagramme 14 — Diagramme de Deploiement Physique & Cloud Unifie',
-    width: 1220,
-    height: 560,
-    fontSize: '19px',
+    title: 'Diagramme 14 — Diagramme de Déploiement Physique & Cloud Unifié',
+    width: 1120,
+    height: 600,
+    fontSize: '21px',
     code: `
 flowchart LR
     subgraph Clients ["Postes & Terminaux Ziguinchor"]
         direction TB
         PC["<b>Poste Direction & Gestion</b><br/>Navigateur Desktop HTTPS"]
-        POS["<b>Caisse Vendeur Comptoir</b><br/>Ecran + Lecteur Code EAN"]
+        POS["<b>Caisse Vendeur Comptoir</b><br/>Écran + Lecteur Code EAN"]
         MOB["<b>Smartphones 4G / Wi-Fi</b><br/>Clients BTP & Fournisseurs"]
     end
 
-    subgraph Cloud ["Noeud Cloud Unifie (Vercel Node 22 / Docker)"]
+    subgraph Cloud ["Nœud Cloud Unifié (Vercel Node 22 / Docker)"]
         direction TB
         SPA["<b>Frontend Statique CDN</b><br/>Bundle React 18 + Vite 5"]
         API["<b>Serveur Express + Swagger</b><br/>API REST /api/* & /api-docs"]
@@ -518,9 +518,9 @@ flowchart LR
     PC & POS & MOB <==>|"HTTPS TLS 1.3"| SPA & API
     API ==>|"Webhooks & Alertes"| WAVE & OM & SMS
 
-    classDef cl fill:#EFF6FF,stroke:#1D4ED8,stroke-width:2.5px,color:#1E3A8A;
-    classDef cd fill:#FDF2F6,stroke:#C96C8E,stroke-width:2.5px,color:#0F172A;
-    classDef ex fill:#DDF4E8,stroke:#15803D,stroke-width:2.5px,color:#14532D;
+    classDef cl fill:#EFF6FF,stroke:#1E3A8A,stroke-width:3px,color:#0F172A;
+    classDef cd fill:#F8FAFC,stroke:#0369A1,stroke-width:3px,color:#0F172A;
+    classDef ex fill:#DCFCE7,stroke:#14532D,stroke-width:3px,color:#0F172A;
     class PC,POS,MOB cl;
     class SPA,API,DB cd;
     class WAVE,OM,SMS ex;
@@ -531,7 +531,7 @@ flowchart LR
 const onlyFilter = process.argv[2] || '';
 for (const d of diagrams.filter((item) => !onlyFilter || item.name.includes(onlyFilter))) {
   const html = `<!DOCTYPE html>
-<html>
+<html lang="fr">
 <head>
   <meta charset="utf-8">
   <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
@@ -539,9 +539,9 @@ for (const d of diagrams.filter((item) => !onlyFilter || item.name.includes(only
     * { box-sizing: border-box; }
     html, body {
       margin: 0;
-      padding: 12px 18px;
+      padding: 10px 14px;
       background: #ffffff;
-      font-family: Arial, Helvetica, sans-serif;
+      font-family: "Times New Roman", Arial, serif;
       width: 100vw;
       height: 100vh;
       overflow: hidden;
@@ -549,12 +549,13 @@ for (const d of diagrams.filter((item) => !onlyFilter || item.name.includes(only
       flex-direction: column;
     }
     h2 {
-      color: #1e3a8a;
-      font-size: 24px;
+      color: #0f172a;
+      font-family: "Times New Roman", serif;
+      font-size: 26px;
       font-weight: 800;
       margin: 0 0 8px 0;
       padding-bottom: 6px;
-      border-bottom: 4px solid #1e3a8a;
+      border-bottom: 3px solid #14532D;
       flex-shrink: 0;
     }
     #wrap {
@@ -575,8 +576,9 @@ for (const d of diagrams.filter((item) => !onlyFilter || item.name.includes(only
       overflow: visible !important;
     }
     .label {
-      padding: 0 6px !important;
+      padding: 0 7px !important;
       font-weight: 700;
+      color: #0f172a !important;
     }
   </style>
 </head>
@@ -592,14 +594,16 @@ ${d.code.trim()}
       startOnLoad: false,
       theme: 'default',
       themeVariables: {
-        fontSize: '${d.fontSize || '19px'}',
+        fontSize: '${d.fontSize || '21px'}',
         fontFamily: 'Arial, Helvetica, sans-serif',
         nodeTextColor: '#0f172a',
+        textColor: '#0f172a',
+        lineColor: '#0f172a',
         edgeLabelBackground: '#ffffff',
       },
-      flowchart: { useMaxWidth: false, htmlLabels: true, padding: 20, nodeSpacing: 28, rankSpacing: 34, curve: 'basis' },
-      sequence: { useMaxWidth: false, actorFontSize: '18px', messageFontSize: '17px', noteFontSize: '16px', mirrorActors: true },
-      state: { useMaxWidth: false, padding: 16 },
+      flowchart: { useMaxWidth: false, htmlLabels: true, padding: 22, nodeSpacing: 28, rankSpacing: 34, curve: 'basis' },
+      sequence: { useMaxWidth: false, actorFontSize: '21px', messageFontSize: '20px', noteFontSize: '19px', mirrorActors: true },
+      state: { useMaxWidth: false, padding: 18 },
       class: { useMaxWidth: false, htmlLabels: false }
     });
 
@@ -629,9 +633,9 @@ ${d.code.trim()}
           svg.setAttribute('viewBox', (bb.x - 10) + ' ' + (bb.y - 10) + ' ' + vbW + ' ' + vbH);
         }
 
-        const availW = wrap.clientWidth - 10;
-        const availH = wrap.clientHeight - 10;
-        const scale = Math.min(availW / vbW, availH / vbH, 1.8);
+        const availW = wrap.clientWidth - 8;
+        const availH = wrap.clientHeight - 8;
+        const scale = Math.min(availW / vbW, availH / vbH, 2.0);
         svg.style.width = Math.floor(vbW * scale) + 'px';
         svg.style.height = Math.floor(vbH * scale) + 'px';
       }
@@ -647,8 +651,8 @@ ${d.code.trim()}
   const fileUrl = 'file:///' + TEMP_HTML.replace(/\\/g, '/');
   const cmd = `"${EDGE_PATH}" --headless=new --disable-gpu --force-device-scale-factor=2 --window-size=${d.width},${d.height} --virtual-time-budget=5000 --screenshot="${outPath}" "${fileUrl}"`;
   execSync(cmd, { stdio: 'pipe' });
-  console.log(`Rendered HD 2x ${d.name} (${Math.round(fs.statSync(outPath).size / 1024)} KB)`);
+  console.log(`Rendered Giant-Text French HD ${d.name} (${Math.round(fs.statSync(outPath).size / 1024)} KB)`);
 }
 
 if (fs.existsSync(TEMP_HTML)) fs.unlinkSync(TEMP_HTML);
-console.log('ALL 14 HD RETINA 2X UASZ DIAGRAMS RENDERED SUCCESSFULLY!');
+console.log('ALL 14 GIANT-TEXT FRENCH DIAGRAMS RENDERED WITH ZERO RED!');
