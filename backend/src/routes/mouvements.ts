@@ -383,6 +383,7 @@ router.post(
         data: {
           produitId,
           depotId: sourceDepotId,
+          destinationDepotId,
           type: TypeMouvement.TRANSFERT,
           quantite,
           motif: `Transfert vers ${destDepot.nom} - ${motif || ''}`.trim(),
@@ -396,6 +397,7 @@ router.post(
         data: {
           produitId,
           depotId: destinationDepotId,
+          destinationDepotId,
           type: TypeMouvement.TRANSFERT,
           quantite,
           motif: `Transfert depuis ${sourceDepot.nom} - ${motif || ''}`.trim(),
@@ -475,95 +477,116 @@ router.post(
       return;
     }
 
-    // Vérifier la disponibilité du stock
-    const stock = await prisma.stockDepot.findUnique({
-      where: {
-        produitId_depotId: {
-          produitId,
-          depotId,
-        },
-      },
-    });
-
-    const stockActuel = stock ? stock.quantite : 0;
-    if (stockActuel < quantite) {
-      res.status(400).json({
-        message: `Stock insuffisant pour ce produit ! Disponible : ${stockActuel} unité(s), demandée(s) : ${quantite}`,
-      });
-      return;
-    }
-
     const unitPrice = customPrix || produit.prixVente;
     const montantTotal = quantite * unitPrice;
     const ticketRef = `REC-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${Math.floor(1000 + Math.random() * 9000)}`;
 
-    const result = await prisma.$transaction(async (tx) => {
-      // Décrémenter automatiquement le stock
-      const updatedStock = await tx.stockDepot.update({
-        where: {
-          produitId_depotId: {
-            produitId,
-            depotId: depotId!,
-          },
-        },
-        data: {
-          quantite: { decrement: quantite },
-        },
-      });
-
-      // Créer le mouvement de sortie justifié par la vente
-      const mouvement = await tx.mouvement.create({
-        data: {
-          produitId,
-          depotId: depotId!,
-          type: TypeMouvement.SORTIE,
-          quantite,
-          motif: `Vente #${ticketRef} - Mode: ${modePaiement} - Client: ${clientNom || 'Client Comptoir'} (${montantTotal} FCFA)`,
-          referenceDoc: ticketRef,
-          userId,
-        },
-        include: {
-          produit: true,
-          depot: true,
-          user: {
-            select: { nom: true, email: true },
-          },
-        },
-      });
-
-      // Si un client/utilisateur est identifié, enregistrer dans son historique d'achats
-      let targetUserId = clientId;
-      if (!targetUserId && clientNom) {
-        // Tenter de trouver le client par nom ou prénom
-        const matchingUser = await tx.user.findFirst({
-          where: {
-            OR: [
-              { nom: { contains: clientNom } },
-              { email: { contains: clientNom } },
-            ],
-          },
-        });
-        if (matchingUser) targetUserId = matchingUser.id;
+    class StockInsuffisantError extends Error {
+      constructor(public disponible: number) {
+        super('STOCK_INSUFFISANT');
       }
+    }
 
-      if (targetUserId) {
-        await tx.achatUtilisateur.create({
+    let result: { stockRestant: number; vente: any; mouvement: any };
+    try {
+      // UNE seule transaction : décrément du stock + vente + ligne + paiement + mouvement (tout ou rien)
+      result = await prisma.$transaction(async (tx) => {
+        // Décrément conditionnel atomique : la condition « quantite >= demandée » est évaluée
+        // dans l'UPDATE lui-même, ce qui empêche tout stock négatif même avec deux ventes simultanées.
+        const decremented = await tx.stockDepot.updateMany({
+          where: { produitId, depotId: depotId!, quantite: { gte: quantite } },
+          data: { quantite: { decrement: quantite } },
+        });
+        if (decremented.count === 0) {
+          const courant = await tx.stockDepot.findUnique({
+            where: { produitId_depotId: { produitId, depotId: depotId! } },
+          });
+          throw new StockInsuffisantError(courant ? courant.quantite : 0);
+        }
+        const stockApres = await tx.stockDepot.findUnique({
+          where: { produitId_depotId: { produitId, depotId: depotId! } },
+        });
+
+        // Identifier le client éventuel
+        let targetUserId = clientId || null;
+        if (!targetUserId && clientNom) {
+          const matchingUser = await tx.user.findFirst({
+            where: { OR: [{ nom: { contains: clientNom } }, { email: { contains: clientNom } }] },
+          });
+          if (matchingUser) targetUserId = matchingUser.id;
+        }
+
+        // En-tête de vente + ligne (prix unitaire figé) + paiement
+        const vente = await tx.vente.create({
           data: {
-            userId: targetUserId,
-            produitId,
-            quantite,
-            prixUnitaire: unitPrice,
-            montantTotal,
-            modePaiement,
-            referenceDoc: ticketRef,
+            reference: ticketRef,
+            vendeurId: userId,
+            clientId: targetUserId,
+            clientNom: clientNom || null,
+            clientTelephone: clientTelephone || null,
             depotId: depotId!,
-            notes: `Vente Caisse #${ticketRef} (${clientNom || 'Client direct'})`,
+            total: montantTotal,
+            lignes: {
+              create: [{ produitId, quantite, prixUnitaire: unitPrice, sousTotal: montantTotal }],
+            },
+            paiement: {
+              create: {
+                mode: modePaiement,
+                montant: montantTotal,
+                reference: modePaiement === 'ESPECES' ? null : `SANDBOX-${ticketRef}`,
+                statut: 'PAYE',
+              },
+            },
+          },
+          include: { lignes: true, paiement: true },
+        });
+
+        const mouvement = await tx.mouvement.create({
+          data: {
+            produitId,
+            depotId: depotId!,
+            type: TypeMouvement.SORTIE,
+            quantite,
+            motif: `Vente #${ticketRef} - Mode: ${modePaiement} - Client: ${clientNom || 'Client Comptoir'} (${montantTotal} FCFA)`,
+            referenceDoc: ticketRef,
+            venteId: vente.id,
+            userId,
+          },
+          include: {
+            produit: true,
+            depot: true,
+            user: { select: { nom: true, email: true } },
           },
         });
-      }
 
-      return { stock: updatedStock, mouvement };
-    });
+        // Historique d'achats du client identifié (conservé pour la boutique client)
+        if (targetUserId) {
+          await tx.achatUtilisateur.create({
+            data: {
+              userId: targetUserId,
+              produitId,
+              quantite,
+              prixUnitaire: unitPrice,
+              montantTotal,
+              modePaiement,
+              referenceDoc: ticketRef,
+              depotId: depotId!,
+              notes: `Vente Caisse #${ticketRef} (${clientNom || 'Client direct'})`,
+            },
+          });
+        }
+
+        return { stockRestant: stockApres ? stockApres.quantite : 0, vente, mouvement };
+      });
+    } catch (err) {
+      if (err instanceof StockInsuffisantError) {
+        res.status(400).json({
+          message: `Stock insuffisant pour ce produit ! Disponible : ${err.disponible} unité(s), demandée(s) : ${quantite}`,
+        });
+        return;
+      }
+      throw err;
+    }
 
     res.status(201).json({
       message: 'Vente validée avec succès ! Le stock a été déduit automatiquement.',
@@ -575,11 +598,13 @@ router.post(
         prixUnitaire: unitPrice,
         montantTotal,
         modePaiement,
+        statutPaiement: result.vente.paiement?.statut,
         clientNom: clientNom || 'Client Comptoir',
         clientTelephone: clientTelephone || 'Non renseigné',
         vendeurNom: req.user!.email,
-        stockRestant: result.stock.quantite,
+        stockRestant: result.stockRestant,
       },
+      vente: result.vente,
       mouvement: result.mouvement,
     });
   }
