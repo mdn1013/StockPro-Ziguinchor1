@@ -47,8 +47,8 @@ export const authenticateJWT = (
     }
   }
 
-  // In test environment, require real authentication without automatic fallback
-  if (process.env.NODE_ENV === 'test') {
+  // En test ET en production : authentification réelle obligatoire, aucun repli « admin de démo »
+  if (process.env.NODE_ENV === 'test' || process.env.NODE_ENV === 'production') {
     res.status(401).json({ message: "Token d'accès manquant ou invalide" });
     return;
   }

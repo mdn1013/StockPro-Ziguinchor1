@@ -23,6 +23,9 @@ model User {
   fournisseur   Fournisseur?       @relation(fields: [fournisseurId], references: [id])
   mouvements    Mouvement[]
   achats        AchatUtilisateur[]
+  ventesEffectuees Vente[]         @relation("VenteVendeur")
+  ventesClient     Vente[]         @relation("VenteClient")
+  commandesClient  CommandeClient[]
   createdAt     DateTime           @default(now())
   updatedAt     DateTime           @updatedAt
 }
@@ -61,6 +64,8 @@ model Produit {
   stockDepots       StockDepot[]
   mouvements        Mouvement[]
   lignesCommande    LigneCommande[]
+  lignesVente       LigneVente[]
+  lignesCommandeClient LigneCommandeClient[]
   achatsUtilisateur AchatUtilisateur[]
   alertes           Alerte[]
   avis              Avis[]
@@ -76,7 +81,9 @@ model Depot {
   localisation String?
   stockDepots  StockDepot[]
   users        User[]
-  mouvements   Mouvement[]
+  mouvements   Mouvement[]        @relation("MouvementDepot")
+  mouvementsDestination Mouvement[] @relation("MouvementDestination")
+  ventes       Vente[]
   achats       AchatUtilisateur[]
   createdAt    DateTime           @default(now())
 }
@@ -153,18 +160,86 @@ model LigneCommande {
 }
 
 model Mouvement {
-  id           String   @id @default(cuid())
+  id                 String   @id @default(cuid())
+  produitId          String
+  produit            Produit  @relation(fields: [produitId], references: [id])
+  depotId            String
+  depot              Depot    @relation("MouvementDepot", fields: [depotId], references: [id])
+  destinationDepotId String?  // Renseigné pour les TRANSFERTS (dépôt de destination)
+  destinationDepot   Depot?   @relation("MouvementDestination", fields: [destinationDepotId], references: [id])
+  type               String
+  quantite           Int
+  motif              String?
+  referenceDoc       String?
+  venteId            String?  // Renseigné pour les SORTIES issues d'une vente en caisse
+  userId             String
+  user               User     @relation(fields: [userId], references: [id])
+  createdAt          DateTime @default(now())
+}
+
+// ── Ventes en caisse : en-tête, lignes et paiement (enregistrés dans UNE transaction) ──
+model Vente {
+  id              String      @id @default(cuid())
+  reference       String      @unique // REC-AAAAMMJJ-XXXX
+  vendeurId       String
+  vendeur         User        @relation("VenteVendeur", fields: [vendeurId], references: [id])
+  clientId        String?
+  client          User?       @relation("VenteClient", fields: [clientId], references: [id])
+  clientNom       String?
+  clientTelephone String?
+  depotId         String
+  depot           Depot       @relation(fields: [depotId], references: [id])
+  total           Float
+  lignes          LigneVente[]
+  paiement        Paiement?
+  createdAt       DateTime    @default(now())
+}
+
+model LigneVente {
+  id           String  @id @default(cuid())
+  venteId      String
+  vente        Vente   @relation(fields: [venteId], references: [id], onDelete: Cascade)
   produitId    String
-  produit      Produit  @relation(fields: [produitId], references: [id])
-  depotId      String
-  depot        Depot    @relation(fields: [depotId], references: [id])
-  type         String
+  produit      Produit @relation(fields: [produitId], references: [id])
   quantite     Int
-  motif        String?
-  referenceDoc String?
-  userId       String
-  user         User     @relation(fields: [userId], references: [id])
-  createdAt    DateTime @default(now())
+  prixUnitaire Float   // Prix figé au moment de la vente
+  sousTotal    Float
+}
+
+model Paiement {
+  id        String   @id @default(cuid())
+  venteId   String   @unique
+  vente     Vente    @relation(fields: [venteId], references: [id], onDelete: Cascade)
+  mode      String   // ESPECES, WAVE, ORANGE_MONEY
+  montant   Float
+  reference String?  // Référence transaction (SANDBOX-... pour Wave / Orange Money)
+  statut    String   @default("PAYE") // EN_ATTENTE, PAYE, ECHOUE
+  createdAt DateTime @default(now())
+}
+
+// ── Commande passée par un client BTP via la boutique (distincte du bon de commande fournisseur) ──
+model CommandeClient {
+  id        String                @id @default(cuid())
+  reference String                @unique // CC-AAAAMMJJ-XXXX
+  clientId  String
+  client    User                  @relation(fields: [clientId], references: [id])
+  statut    String                @default("EN_ATTENTE") // EN_ATTENTE, CONFIRMEE, LIVREE, ANNULEE
+  total     Float                 @default(0)
+  notes     String?
+  lignes    LigneCommandeClient[]
+  createdAt DateTime              @default(now())
+  updatedAt DateTime              @updatedAt
+}
+
+model LigneCommandeClient {
+  id               String         @id @default(cuid())
+  commandeClientId String
+  commandeClient   CommandeClient @relation(fields: [commandeClientId], references: [id], onDelete: Cascade)
+  produitId        String
+  produit          Produit        @relation(fields: [produitId], references: [id])
+  quantite         Int
+  prixUnitaire     Float
+  sousTotal        Float
 }
 
 model Alerte {

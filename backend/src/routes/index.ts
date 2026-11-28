@@ -10,9 +10,11 @@ import rapportsRouter from './rapports';
 import utilisateursRouter from './utilisateurs';
 import avisRouter from './avis';
 import litigesRouter from './litiges';
+import commandesClientRouter from './commandesClient';
 
 const apiRouter = Router();
 
+apiRouter.use('/commandes-client', commandesClientRouter);
 apiRouter.use('/auth', authRouter);
 apiRouter.use('/produits', produitsRouter);
 apiRouter.use('/fournisseurs', fournisseursRouter);
