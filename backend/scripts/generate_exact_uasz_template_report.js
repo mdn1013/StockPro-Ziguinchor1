@@ -29,12 +29,7 @@ const UASZ_LOGO_PATH = path.join(__dirname, 'temp_docx_extract', 'word', 'media'
 
 const OUTPUT_PATHS = [
   'C:\\Users\\user\\Desktop\\Rapport_Stage_UASZ_StockPro_10sur10_Verifie.docx',
-  'C:\\Users\\user\\Desktop\\Rapport_Stage_UASZ_StockPro_Complet.docx',
-  'C:\\Users\\user\\Desktop\\Rapport_Stage_UASZ_StockPro_Final.docx',
-  'C:\\Users\\user\\Downloads\\Rapport_Stage_UASZ_StockPro_10sur10_Verifie.docx',
-  'C:\\Users\\user\\Downloads\\Rapport_Stage_UASZ_StockPro_Complet.docx',
-  'C:\\Users\\user\\.gemini\\antigravity\\scratch\\stockpro-ziguinchor\\Rapport_Stage_UASZ_StockPro_Ziguinchor.docx',
-  'C:\\Users\\user\\.gemini\\antigravity\\brain\\cb530461-57ab-4f21-a95a-a1bdd799d3dd\\Rapport_Stage_UASZ_StockPro_10sur10_Verifie.docx',
+  'C:\\Users\\user\\Desktop\\stockpro\\docs\\Rapport_Stage_UASZ_StockPro_Final.docx',
 ];
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -340,7 +335,7 @@ function fullPageCapture({ num, title, fileName, figNum, role, desc, tech, imgW 
   ];
 }
 
-function codeBlock(lines) {
+function codeBlock(lines, fontSizeHalfPt = 23) {
   const borderSpec = { style: BorderStyle.SINGLE, size: 6, color: '000000' };
   return new Table({
     width: { size: 100, type: WidthType.PERCENTAGE },
@@ -350,12 +345,12 @@ function codeBlock(lines) {
           new TableCell({
             shading: { fill: 'F8F9FA', type: ShadingType.CLEAR, color: 'auto' },
             borders: { top: borderSpec, bottom: borderSpec, left: borderSpec, right: borderSpec },
-            margins: { top: 100, bottom: 100, left: 125, right: 125 },
+            margins: { top: 80, bottom: 80, left: 110, right: 110 },
             children: lines.map(
               (line) =>
                 new Paragraph({
-                  spacing: { after: 30, line: 260 },
-                  children: [new TextRun({ text: line, font: 'Consolas', size: 23, color: COLOR_TEXT, noProof: true })],
+                  spacing: { after: 20, line: 235 },
+                  children: [new TextRun({ text: line, font: 'Consolas', size: fontSizeHalfPt, color: COLOR_TEXT, noProof: true })],
                 })
             ),
           }),
@@ -363,6 +358,19 @@ function codeBlock(lines) {
       }),
     ],
   });
+}
+
+function buildPrismaSchemaBlocks() {
+  const schemaPath = path.join(__dirname, '..', 'prisma', 'schema.prisma');
+  const rawLines = fs.existsSync(schemaPath)
+    ? fs.readFileSync(schemaPath, 'utf8').replace(/\r\n/g, '\n').split('\n')
+    : ['// schema.prisma introuvable'];
+  const chunks = [];
+  const CHUNK_SIZE = 48;
+  for (let i = 0; i < rawLines.length; i += CHUNK_SIZE) {
+    chunks.push(codeBlock(rawLines.slice(i, i + CHUNK_SIZE), 18));
+  }
+  return chunks;
 }
 
 async function buildDefinitiveUASZReport() {
@@ -612,7 +620,7 @@ async function buildDefinitiveUASZReport() {
           h1('Résumé technique'),
           pLead('Contexte :', 'À Ziguinchor et en Casamance, l’essor rapide des chantiers de Bâtiment et Travaux Publics (BTP) intensifie l’activité des quincailleries réparties entre un magasin principal de vente au comptoir et plusieurs dépôts périphériques de stockage. La gestion traditionnelle sur cahiers ou feuilles isolées provoque des ruptures imprévues sur les matériaux critiques (ciment, fers à béton, tuyaux PVC), des pertes par péremption (peintures, colles), des écarts de caisse et une absence de séparation des accès informatiques.'),
           pLead('Mission principale :', 'Concevoir, développer, tester et déployer la plateforme web Full-Stack « StockPro Ziguinchor ». L’application offre six interfaces métiers strictement différenciées (Administrateur, Gestionnaire de Stock, Vendeur Comptoir, Gestionnaire des Commandes, Fournisseur Partenaire et Client BTP), permet l’ajout collaboratif de nouveaux produits (y compris par le Vendeur Comptoir), garantit la déduction atomique des stocks en caisse, intègre un Centre des Alertes proactif, génère des étiquettes QR Code / PDF / Excel et prend en charge les paiements mobiles Wave et Orange Money.'),
-          pLead('Stack technique :', 'Application monopage React 18, TypeScript 5, Vite 5, TanStack React Query v5, Recharts et Lucide React côté présentation ; API RESTful Node.js, Express.js, TypeScript, Prisma ORM (transactions ACID sur SQLite 3 / PostgreSQL), sécurité JWT + Bcrypt + Helmet + Zod, documentation OpenAPI 3.0 (Swagger), suite de 26 tests automatisés Vitest & Supertest et déploiement Cloud unifié (Vercel Node 22 & Docker).'),
+          pLead('Stack technique :', 'Application monopage React 18, TypeScript 5, Vite 5, TanStack React Query v5, Recharts et Lucide React côté présentation ; API RESTful Node.js, Express.js, TypeScript, Prisma ORM (transactions ACID sur SQLite 3 / PostgreSQL avec entités dédiées Vente, LigneVente, Paiement et CommandeClient), sécurité JWT + Bcrypt + Helmet + Zod, documentation OpenAPI 3.0 (Swagger), suite de 39 tests automatisés Vitest & Supertest (dont tests de concurrence sur base réelle) et packaging Cloud (Docker & Node 22).'),
           pLead('Méthode de gestion de projet :', 'Conduite Agile hybride Scrum / Kanban structurée en quatre sprints de deux semaines (8 semaines), jalonnée de revues régulières avec notre encadrant M. NIANG et d’un suivi de versions sur dépôt Git.'),
           pLead('Mots-clés :', 'Génie Logiciel, Gestion de Stock Multi-Dépôts, Quincaillerie, RBAC 6 Rôles, Transactions ACID, Alertes Proactives, React 18, TypeScript, Express, Prisma ORM, Vitest, Ziguinchor.'),
 
@@ -667,7 +675,7 @@ async function buildDefinitiveUASZReport() {
           p('La problématique technique centrale à laquelle répond ce projet s’énonce ainsi : « Comment concevoir, sécuriser et déployer une plateforme web multi-dépôts offrant à chaque acteur métier sa propre interface dédiée, tout en garantissant l’atomicité temps réel des mouvements de stock, l’ajout collaboratif de produits, la détection proactive des alertes et l’intégration des paiements mobiles locaux ? »', true),
 
           h2('3. Objectif du rapport'),
-          p('L’objectif du présent rapport est de démontrer comment nous avons appliqué de bout en bout les bonnes pratiques du Génie Logiciel pour concevoir, réaliser et valider « StockPro Ziguinchor » : analyse rigoureuse des exigences, modélisation UML complète en 14 diagrammes normalisés, architecture 3-Tiers en TypeScript, contrôle d’accès RBAC à six profils distincts, validation automatisée par 26 tests unitaires et d’intégration (Vitest / Supertest) et déploiement Cloud unifié.'),
+          p('L’objectif du présent rapport est de démontrer comment nous avons appliqué de bout en bout les bonnes pratiques du Génie Logiciel pour concevoir, réaliser et valider « StockPro Ziguinchor » : étude comparative de l’existant, analyse rigoureuse des exigences, modélisation UML complète en 15 diagrammes normalisés (incluant le modèle Vente / Paiement / CommandeClient), architecture 3-Tiers en TypeScript, contrôle d’accès RBAC à six profils distincts et validation automatisée par 39 tests unitaires, de sécurité et de concurrence (Vitest / Supertest).'),
 
           h2('4. Annonce du plan'),
           bullet('présente le contexte Génie Logiciel, la méthodologie Agile Scrum/Kanban, l’assurance qualité, la justification des choix techniques et la répartition des rôles entre les deux étudiantes.', '(1) Environnement et gestion de projet (Chapitre 1) :'),
@@ -716,7 +724,7 @@ async function buildDefinitiveUASZReport() {
           pageBreak(),
 
           h2('1.3 Qualité exigée : couverture de tests, dette technique et normes de codage'),
-          bullet('26 tests automatisés (unitaires et d’intégration HTTP sous Vitest et Supertest) valident 100 % des services critiques : authentification JWT, création produit par l’Administrateur et le Vendeur, rejet HTTP 403 des clients, mouvements ACID, moteur d’alertes et passerelle Wave.', 'Couverture de tests :'),
+          bullet('39 tests automatisés répartis en 7 suites (unitaires, sécurité JWT/RBAC et intégration sur base SQLite réelle sous Vitest et Supertest) valident les services critiques : authentification JWT (absent, expiré, falsifié), interdiction au Vendeur de modifier le stock hors vente (HTTP 403), création produit par l’Administrateur et le Vendeur, deux ventes simultanées sans stock négatif, cohérence Vente/LigneVente/Paiement/Mouvement, transferts avec dépôt de destination, moteur d’alertes et passerelle Wave.', 'Couverture de tests :'),
           bullet('Utilisation stricte de TypeScript côté React et côté Express, centralisation des intercepteurs JWT Axios et factorisation des grilles CSS responsives.', 'Maîtrise de la dette technique :'),
           bullet('Validation systématique des entrées via schémas Zod, contrat formel OpenAPI 3.0 (Swagger) maintenu à jour et séparation rigoureuse entre routes, middlewares et services.', 'Normes de codage :'),
 
@@ -728,7 +736,7 @@ async function buildDefinitiveUASZReport() {
               ['Présentation', 'React 18 + TypeScript + Vite 5', 'Angular', 'Légèreté des composants par rôle, cache TanStack Query v5 et démarrage instantané sous Vite.'],
               ['Métier / API', 'Node.js + Express + TypeScript', 'Spring Boot (Java)', 'Unification complète TypeScript Full-Stack, rapidité E/S JSON et faible consommation RAM.'],
               ['Persistance', 'Prisma ORM (SQLite 3 / PostgreSQL)', 'JPA / Hibernate', 'Schéma déclaratif unique, client typé auto-généré et transactions natives ACID ($transaction).'],
-              ['Tests & Cloud', 'Vitest 1.6 + Supertest / Docker', 'JUnit / Tests manuels', 'Exécution réelle de 26 tests en 1,7 seconde et portabilité directe en conteneur ou Serverless.'],
+              ['Tests & Cloud', 'Vitest 1.6 + Supertest / Docker', 'JUnit / Tests manuels', 'Exécution réelle de 39 tests (7 suites, dont tests sur base réelle) et portabilité directe en conteneur ou Serverless.'],
             ],
             [17, 26, 19, 38]
           ),
@@ -749,14 +757,48 @@ async function buildDefinitiveUASZReport() {
             [28, 72]
           ),
 
+          h2('1.6 État de l’art et étude comparative des solutions existantes'),
+          p('Avant d’engager le développement sur mesure de StockPro Ziguinchor, il est indispensable de répondre à une question fondamentale en Génie Logiciel : pourquoi concevoir et développer une nouvelle application plutôt que d’adopter une solution déjà disponible sur le marché ? Nous avons comparé quatre approches représentatives — un tableur classique (Microsoft Excel), deux solutions professionnelles reconnues (Odoo Inventory et Zoho Inventory) et notre plateforme StockPro Ziguinchor — au regard des contraintes concrètes des quincailleries de Ziguinchor.'),
+          academicTable(
+            ['Critère d’évaluation', 'Tableur Excel', 'Odoo Inventory (Community / Enterprise)', 'Zoho Inventory', 'StockPro Ziguinchor (Notre solution)'],
+            [
+              ['Coût & modèle économique', 'Licence Office (~70 €/an) ; aucun hébergement mais coût humain élevé en ressaisie.', 'Community : 0 $ de licence mais serveur + intégrateur requis. Enterprise : ~25–35 $/utilisateur/mois.', 'Gratuit limité à 1 utilisateur, 1 dépôt, 50 commandes/mois. Multi-dépôts dès ~39–79 $/mois.', 'Développement académique libre de licence ; déployable localement à coût nul ou sur petit VPS.'],
+              ['Gestion multi-dépôts', 'Manuelle (onglets séparés), aucun verrou contre les écarts ou soldes négatifs.', 'Native (double entrée, transferts entre entrepôts), paramétrage complexe.', 'Disponible uniquement à partir des formules payantes (4 à 10 dépôts selon le palier).', 'Native dès l’installation (Escale, Boutout, Tilène) avec transferts atomiques ACID et champ destinationDepotId.'],
+              ['Paiement mobile local (Wave / Orange Money)', 'Inexistant (saisie manuelle non vérifiée).', 'Aucun connecteur Wave / Orange Money natif en standard ; nécessite des modules tiers payants.', 'Centré sur Stripe / PayPal / cartes bancaires ; pas de support natif Wave / OM.', 'Prise en charge native dans la caisse et les commandes (Espèces, Wave, Orange Money — mode Sandbox prêt pour API marchandes).'],
+              ['Contrôle d’accès (RBAC)', 'Très faible (fichier partagé modifiable ou effaçable par erreur).', 'Très complet mais administration lourde pour une PME non informatisée.', 'Limité en nombre d’utilisateurs par palier tarifaire (1 à 10).', '6 espaces métiers strictement isolés (Admin, Gestionnaire, Vendeur, Commandes, Fournisseur, Client BTP) avec ajout produit Vendeur.'],
+              ['Adaptation métier quincaillerie (FCFA, EAN 604, alertes)', 'Aucune alerte automatique de péremption ni génération de reçus ou QR Codes.', 'Générique (ERP mondial) ; l’application mobile code-barres est réservée à la version Enterprise.', 'Orienté e-commerce international ; peu adapté au comptoir BTP en FCFA.', 'Conçue sur mesure : FCFA (XOF), préfixe EAN 604, alertes péremption/seuil, reçus REC-XXXX, QR Code, PDF et Excel.'],
+              ['Prise en main & autonomie locale', 'Familière mais source d’erreurs dès plusieurs postes simultanés.', 'Courbe d’apprentissage élevée ; dépendance à un prestataire Odoo.', 'Interface SaaS en ligne uniquement (dépendance forte à une connexion stable).', 'Interface épurée en français, exécutable sur le réseau local de la quincaillerie sans dépendance Cloud obligatoire.'],
+            ],
+            [18, 18, 22, 20, 22],
+            22
+          ),
+          p('Synthèse de l’étude comparative : Excel ne garantit ni l’atomicité multi-postes ni le cloisonnement des droits ; Zoho Inventory impose un abonnement mensuel en devises dès le passage au multi-dépôts et ignore les paiements mobiles ouest-africains ; Odoo Inventory, bien que puissant, reste surdimensionné (coût par utilisateur en Enterprise ou coût d’intégration/hébergement en Community) et dépourvu d’intégration native Wave / Orange Money. Développer StockPro Ziguinchor se justifie donc pleinement pour offrir une solution légère, souveraine, adaptée aux réalités commerciales de la Casamance et maîtrisée de bout en bout.'),
+
           pageBreak(),
 
           // ───────────────────────────────────────────────────────────────────
           // CHAPITRE 2 : SPÉCIFICATION ET ANALYSE DES BESOINS
           // ───────────────────────────────────────────────────────────────────
           h1('2. Spécification et Analyse des besoins (Cahier des charges)'),
-          h2('2.1 Recueil des besoins (enquêtes, interviews, réunions)'),
-          p('Le recueil des besoins a mobilisé trois sources complémentaires : (1) des observations directes dans les quincailleries de Ziguinchor (Escale, Tilène, Boutout) mettant en lumière les ruptures non détectées entre magasin et entrepôt ; (2) des entretiens avec les gérants, magasiniers et vendeurs comptoir soulignant la nécessité pour le vendeur de référencer lui-même de nouveaux articles arrivant au comptoir ; et (3) les réunions d’encadrement avec M. NIANG ayant conduit à isoler six interfaces métiers distinctes.'),
+          h2('2.1 Recueil des besoins et protocole d’enquête terrain à Ziguinchor'),
+          p('Le recueil des besoins s’appuie sur trois sources complémentaires : (1) des observations directes et un protocole d’enquête structuré auprès des quincailleries de Ziguinchor (quartiers Escale, Boucotte, Tilène et Boutout) ; (2) des échanges avec des gérants, magasiniers et vendeurs comptoir mettant en évidence la nécessité pour le vendeur de référencer lui-même de nouveaux articles arrivant au rayon ; et (3) les réunions d’encadrement avec M. NIANG ayant conduit à isoler six interfaces métiers distinctes.'),
+          p('Afin de consolider quantitativement ce constat sans avancer d’estimations non mesurées, un questionnaire structuré de dix questions (reproduit intégralement en Annexe G) a été préparé pour être administré auprès d’un échantillon de quincailliers des quartiers Escale, Boucotte, Tilène et Boutout. Le tableau ci-dessous présente la grille de synthèse des indicateurs à renseigner après dépouillement complet des questionnaires terrain :'),
+          academicTable(
+            ['Indicateur mesuré (Questionnaire Annexe G)', 'Unité / Modalités', 'Résultat mesuré (À compléter après dépouillement)'],
+            [
+              ['Nombre total de quincailleries interrogées (Escale, Boucotte, Tilène, Boutout)', 'Effectif (N)', '[À compléter : ex. N = ___ commerçants]'],
+              ['Part utilisant uniquement le papier / cahier de caisse', '% des répondants', '[À compléter : ___ %]'],
+              ['Part utilisant un tableur (Excel / LibreOffice)', '% des répondants', '[À compléter : ___ %]'],
+              ['Part disposant déjà d’un logiciel de gestion de stock dédié', '% des répondants', '[À compléter : ___ %]'],
+              ['Quincailleries exploitant plusieurs sites (magasin + entrepôt)', '% des répondants', '[À compléter : ___ %]'],
+              ['Fréquence moyenne des ruptures de stock constatées', 'Fois / mois', '[À compléter : ___ fois / mois]'],
+              ['Temps moyen perdu en inventaire manuel ou recherche d’articles', 'Heures / semaine', '[À compléter : ___ h / semaine]'],
+              ['Modes de règlement acceptés au comptoir (Espèces, Wave, Orange Money)', '% par mode', '[À compléter : Espèces ___ %, Wave ___ %, OM ___ %]'],
+              ['Intérêt déclaré pour une alerte automatique de seuil et péremption', '% favorable', '[À compléter : ___ %]'],
+            ],
+            [48, 22, 30],
+            23
+          ),
 
           h2('2.2 Spécification des besoins fonctionnels'),
           bullet('Inscription publique verrouillée par défaut (actif = false) jusqu’à validation par l’Administrateur, session JWT sécurisée et chargement d’une interface propre à chacun des 6 rôles.', 'BF1 — Authentification et personnalisation par rôle :'),
@@ -958,14 +1000,14 @@ async function buildDefinitiveUASZReport() {
           pageBreak(),
 
           // DIAGRAMME 12 — PLEINE PAGE DÉDIÉE
-          h2('3.4 Diagramme de classes UML conceptuel'),
+          h2('3.4 Diagramme de classes UML conceptuel (Catalogue, Stocks, Ventes & Commandes Client)'),
           ...fullPageDiagram({
             num: '12',
-            title: 'Diagramme de Classes UML Conceptuel Complet (11 Entités)',
+            title: 'Diagramme de Classes UML Conceptuel — Stocks, Catalogue & Approvisionnements',
             fileName: 'uasz_diag_12_classes.png',
-            caption: 'Figure 12 : Diagramme de classes UML conceptuel du domaine métier StockPro Ziguinchor.',
-            goal: 'Formaliser les entités persistantes, leurs attributs typés et leurs cardinalités.',
-            reading: 'La classe Produit est reliée à Famille, Fournisseur et Alerte, et répartie dans les entités Depot au travers de la classe-association StockDepot portant l’attribut quantite. User enregistre les Mouvement et traite les Litige, tandis que BonCommande compose plusieurs LigneCommande.',
+            caption: 'Figure 12 : Diagramme de classes UML conceptuel (partie 1 : stocks multi-dépôts, catalogue, fournisseurs et alertes).',
+            goal: 'Formaliser les entités persistantes liées au catalogue, aux dépôts, aux mouvements (incluant la destination de transfert) et aux bons de commande fournisseurs.',
+            reading: 'La classe Produit est reliée à Famille, Fournisseur et Alerte, et répartie dans les entités Depot au travers de la classe-association StockDepot portant l’attribut quantite. Mouvement relie désormais un dépôt source et, pour les transferts, un dépôt de destination (destinationDepotId). BonCommande gère exclusivement les commandes passées aux fournisseurs.',
             impl: 'Implémenté dans backend/prisma/schema.prisma en 3e Forme Normale (3FN).',
             imgW: 625,
             imgH: 455,
@@ -973,25 +1015,44 @@ async function buildDefinitiveUASZReport() {
 
           pageBreak(),
 
+          ...fullPageDiagram({
+            num: '12 bis',
+            title: 'Diagramme de Classes UML Conceptuel — Ventes, Paiements & Commandes Client',
+            fileName: 'uasz_diag_12b_classes_ventes.png',
+            caption: 'Figure 12 bis : Diagramme de classes UML conceptuel (partie 2 : Vente, LigneVente, Paiement, CommandeClient et lien Mouvement).',
+            goal: 'Modéliser de manière normalisée le cœur commercial du système : l’encaissement en caisse (Vente, LigneVente, Paiement) et la commande client BTP (CommandeClient), distincte du bon de commande fournisseur.',
+            reading: 'Une Vente est encaissée par un User (vendeur) dans un Depot donné, porte une référence unique (REC-AAAAMMJJ-XXXX), un total calculé et se compose d’une ou plusieurs LigneVente figeant le prixUnitaire au moment de la transaction (garantissant la fiabilité historique des calculs de marge même si le tarif catalogue évolue ensuite). Elle est réglée par un Paiement (mode ESPECES, WAVE ou ORANGE_MONEY, montant, référence et statut) et génère le Mouvement SORTIE associé via venteId. Parallèlement, CommandeClient et LigneCommandeClient isolent les commandes passées par les clients BTP.',
+            impl: 'Implémenté dans backend/prisma/schema.prisma, backend/src/routes/mouvements.ts et backend/src/routes/commandesClient.ts.',
+            imgW: 625,
+            imgH: 455,
+          }),
+
+          pageBreak(),
+
           h2('3.5 Modèle Logique de Données relationnel (MLD)'),
-          p('Le tableau suivant récapitule la traduction relationnelle normalisée du diagramme de classes avec ses clés primaires (PK) et clés étrangères (FK) :'),
+          p('Le tableau suivant récapitule la traduction relationnelle complète et normalisée (3FN) du schéma Prisma (reproduit intégralement en Annexe A), incluant les entités Vente, LigneVente, Paiement, CommandeClient et le champ destinationDepotId dans Mouvement. Grâce à l’attribut prixUnitaire figé dans LigneVente, les rapports de marges commerciales restent exacts dans le temps, et la séparation entre BonCommande (approvisionnement fournisseur) et CommandeClient (commande boutique client) élimine toute ambiguïté métier :'),
           academicTable(
             ['Table Relationnelle', 'Clé Primaire (PK)', 'Clés Étrangères (FK)', 'Attributs principaux et contraintes d’intégrité'],
             [
-              ['User', 'id (CUID)', 'depotId, fournisseurId', 'prenom, nom, email (UNIQUE), telephone, passwordHash, role (6 valeurs), actif'],
+              ['User', 'id (CUID)', 'depotId, fournisseurId', 'nom, prenom, email (UNIQUE), telephone, passwordHash, role (6 profils), actif'],
               ['Famille / SousFamille', 'id (CUID)', 'familleId -> Famille.id', 'nom (UNIQUE), classification hiérarchique des rayons de quincaillerie'],
               ['Produit', 'id (CUID)', 'familleId, sousFamilleId, fournisseurId', 'nom, codeBarres (UNIQUE), photo, prixAchat, prixVente, stockMin, datePeremption'],
-              ['Depot', 'id (CUID)', '—', 'nom (Magasin Escale, Entrepôt Boutout, Marché Tilène), adresse'],
+              ['Depot', 'id (CUID)', '—', 'nom (Magasin Escale, Entrepôt Boutout, Marché Tilène), type, localisation'],
               ['StockDepot', 'id (CUID)', 'produitId -> Produit, depotId -> Depot', 'quantite (Int >= 0), contrainte UNIQUE composite (produitId, depotId)'],
-              ['Mouvement', 'id (CUID)', 'produitId, depotId, userId', 'type (ENTREE, SORTIE, AJUSTEMENT, TRANSFERT), quantite, motif, createdAt'],
+              ['Mouvement', 'id (CUID)', 'produitId, depotId, destinationDepotId, venteId, userId', 'type (ENTREE, SORTIE, AJUSTEMENT, TRANSFERT), quantite, motif, referenceDoc, destinationDepotId (transferts), venteId (ventes)'],
+              ['Vente', 'id (CUID)', 'vendeurId -> User, clientId -> User?, depotId -> Depot', 'reference (UNIQUE REC-...), clientNom, clientTelephone, total, createdAt'],
+              ['LigneVente', 'id (CUID)', 'venteId -> Vente (CASCADE), produitId -> Produit', 'quantite, prixUnitaire (prix figé au moment de la vente), sousTotal'],
+              ['Paiement', 'id (CUID)', 'venteId -> Vente (UNIQUE, CASCADE)', 'mode (ESPECES, WAVE, ORANGE_MONEY), montant, reference, statut (EN_ATTENTE, PAYE, ECHOUE)'],
+              ['CommandeClient / LigneCommandeClient', 'id (CUID)', 'clientId -> User / commandeClientId, produitId', 'reference (UNIQUE CC-...), statut (EN_ATTENTE, CONFIRMEE, LIVREE, ANNULEE), total, quantite, prixUnitaire, sousTotal'],
+              ['AchatUtilisateur', 'id (CUID)', 'userId, produitId, depotId', 'Historique d’achats rattaché au compte client (quantite, prixUnitaire, montantTotal, modePaiement, referenceDoc)'],
               ['Fournisseur', 'id (CUID)', '—', 'nom, contact, email, telephone (+221), adresse'],
-              ['BonCommande', 'id (CUID)', 'fournisseurId -> Fournisseur.id', 'numero (UNIQUE), statut, montantTotal, notes, createdAt'],
-              ['LigneCommande', 'id (CUID)', 'commandeId, produitId', 'quantite, prixUnitaire, sousTotal'],
-              ['Paiement', 'id (CUID)', 'commandeId -> BonCommande.id', 'methode (WAVE, ORANGE_MONEY, ESPECES), statut, transactionRef'],
-              ['Alerte / Historique', 'id (CUID)', 'produitId -> Produit.id', 'type (STOCK_MIN, PEREMPTION), seuil, notifEmail, notifSMS, active'],
-              ['AvisClient / Litige', 'id (CUID)', 'produitId, userId', 'note (1–5), commentaire, reponseVendeur / reference, priorite, statut'],
+              ['BonCommande / LigneCommande', 'id (CUID)', 'fournisseurId -> Fournisseur / bonCommandeId, produitId', 'reference (UNIQUE), statut, dateCommande, dateLivraison, montantTotal (approvisionnement fournisseur uniquement)'],
+              ['PaiementWave', 'id (CUID)', 'bonCommandeId -> BonCommande (UNIQUE)', 'montant, statut (EN_ATTENTE, PAYE, LITIGE), waveRef (UNIQUE), telephone'],
+              ['Alerte / HistoriqueAlerte', 'id (CUID)', 'produitId -> Produit / alerteId -> Alerte', 'type (STOCK_MIN, PEREMPTION), seuil, joursAvant, notifEmail, notifSMS, active, message, channels'],
+              ['Avis / Litige (+ Messages, Historique)', 'id (CUID)', 'produitId, userId / litigeId', 'note (1–5), commentaire, reponseVendeur / reference (LIT-...), priorite, statut, remboursement'],
             ],
-            [20, 15, 25, 40]
+            [20, 14, 24, 42],
+            22
           ),
 
           pageBreak(),
@@ -1039,7 +1100,7 @@ async function buildDefinitiveUASZReport() {
               ['Frontend SPA', 'React 18.2, TypeScript 5.3, Vite 5.4, TanStack Query v5, Recharts, Lucide', 'Construction des 6 interfaces dédiées par rôle, graphiques et cache réactif.'],
               ['Backend & ORM', 'Node.js 22/24, Express 4.18, Prisma ORM 5.7+, SQLite 3, Zod 3.22', 'API REST sécurisée, contrôle RBAC, transactions ACID et validation d’entrées.'],
               ['Documents & Docs', 'PDFKit 0.14, ExcelJS 4.3, QRCode, Swagger UI Express (OpenAPI 3.0)', 'Génération réelle des PDF, exports Excel, étiquettes QR et portail /api-docs.'],
-              ['Tests & Packaging', 'Vitest 1.6, Supertest 6.3, Docker, Vercel Build Output Node 22', 'Suite exécutable de 26 tests automatisés et packaging Cloud prêt au déploiement.'],
+              ['Tests & Packaging', 'Vitest 1.6, Supertest 6.3, Docker, Vercel Build Output Node 22', 'Suite exécutable de 39 tests automatisés (7 suites, dont tests sur base réelle) et packaging Cloud prêt au déploiement.'],
             ],
             [20, 38, 42]
           ),
@@ -1060,22 +1121,29 @@ async function buildDefinitiveUASZReport() {
           ),
 
           h2('4.2 Description des algorithmes clés'),
-          p('Deux algorithmes critiques assurent la fiabilité opérationnelle : (1) la transaction atomique ACID de vente comptoir avec déclenchement proactif d’alerte, et (2) la création collaborative de produit ouverte aux rôles ADMIN, GESTIONNAIRE et VENDEUR avec initialisation multi-dépôts.'),
+          p('Deux algorithmes critiques assurent la fiabilité opérationnelle : (1) la transaction atomique ACID de vente comptoir qui enregistre dans la même transaction le décrément conditionnel du stock, l’en-tête Vente, sa LigneVente (prix unitaire figé), le Paiement et le Mouvement SORTIE ; et (2) la création collaborative de produit ouverte aux rôles ADMIN, GESTIONNAIRE et VENDEUR avec initialisation multi-dépôts. L’utilisation d’une mise à jour conditionnelle (WHERE quantite >= qte) au sein de prisma.$transaction garantit qu’en cas de deux ventes simultanées sur un stock limité, une seule transaction réussit et l’autre est annulée (HTTP 400) sans jamais créer de stock négatif.'),
 
           codeBlock([
-            '// Algorithme 1 : Vente comptoir atomique ACID et détection proactive de seuil',
+            '// Algorithme 1 : Vente comptoir atomique ACID (Vente + LigneVente + Paiement + Mouvement)',
             'FONCTION EnregistrerVenteComptoir(user, depotId, produitId, qte, modePaiement) :',
-            '  VERIFIER user.role DANS ["ADMIN", "VENDEUR"]',
+            '  VERIFIER user.role DANS ["ADMIN", "VENDEUR", "GESTIONNAIRE"]',
+            '  prixUnitaire <- customPrix OU produit.prixVente ; total <- qte * prixUnitaire',
             '  EXECUTER DANS prisma.$transaction(TX) :',
-            '    stock <- TX.stockDepot.findUnique({ produitId, depotId })',
-            '    SI stock == NULL OU stock.quantite < qte ALORS',
-            '      LEVER ErreurHTTP(400, "Stock insuffisant dans ce dépôt") // Rollback immédiat',
+            '    // Décrément conditionnel atomique (protège contre deux ventes simultanées)',
+            '    res <- TX.stockDepot.updateMany({',
+            '      where: { produitId, depotId, quantite: { gte: qte } },',
+            '      data:  { quantite: { decrement: qte } }',
+            '    })',
+            '    SI res.count == 0 ALORS',
+            '      LEVER StockInsuffisantError() // Rollback complet -> HTTP 400',
             '    FIN SI',
-            '    nouveauSolde <- stock.quantite - qte',
-            '    TX.stockDepot.update({ quantite: nouveauSolde })',
-            '    TX.mouvement.create({ type: "SORTIE", quantite: qte, motif: "Vente " + modePaiement })',
-            '    SI nouveauSolde <= produit.stockMin ALORS AlerteService.declencher(TX, produit, nouveauSolde)',
-            '  RETOURNER HTTP_201({ recu: GenererRecu(), stockRestant: nouveauSolde })',
+            '    vente <- TX.vente.create({',
+            '      reference: "REC-...", vendeurId: user.id, depotId, total,',
+            '      lignes:   [{ produitId, quantite: qte, prixUnitaire, sousTotal: total }],',
+            '      paiement: { mode: modePaiement, montant: total, statut: "PAYE" }',
+            '    })',
+            '    TX.mouvement.create({ type: "SORTIE", quantite: qte, venteId: vente.id, referenceDoc: vente.reference })',
+            '  RETOURNER HTTP_201({ ticket, vente, mouvement })',
           ]),
 
           h2('4.3 Gestion des exceptions'),
@@ -1384,38 +1452,38 @@ async function buildDefinitiveUASZReport() {
           pageBreak(),
 
           // ───────────────────────────────────────────────────────────────────
-          // 4.5 TESTS UNITAIRES, D'INTÉGRATION ET VALIDATION FONCTIONNELLE
+          // 4.5 TESTS UNITAIRES, D'INTÉGRATION, SÉCURITÉ ET CONCURRENCE
           // ───────────────────────────────────────────────────────────────────
           h2('4.5 Tests unitaires, d’intégration automatisés et preuves d’exécution'),
-          p('Contrairement à des scénarios purement théoriques, les 26 tests annoncés existent réellement dans le dossier backend/tests/ et s’exécutent via la commande npx vitest run (5 fichiers passés sur 5, 26 assertions validées sur 26 en 1,71 seconde de temps d’exécution effectif) :'),
+          p('L’ensemble des 39 tests automatisés annoncés dans ce rapport existe réellement dans le dossier backend/tests/ et s’exécute via la commande npx vitest run (7 suites passées sur 7, 39 assertions validées sur 39, code de sortie 0). La suite combine des tests unitaires, des tests de sécurité JWT/RBAC et des tests d’intégration exécutés sur la véritable base SQLite (sans simulation) vérifiant notamment la résistance à deux ventes simultanées sur un stock limité :'),
 
           academicTable(
             ['Fichier réel dans backend/tests/', 'Vérifications automatisées effectivement codées', 'Tests', 'Résultat réel'],
             [
               ['tests/unit/alerteService.test.ts', 'Déclenchement STOCK_MIN (<= seuil), non-déclenchement (> seuil), alerte PEREMPTION (<= joursAvant).', '3 / 3', 'PASSÉ (100 %)'],
               ['tests/unit/waveService.test.ts', 'Initiation WAVE-XXXXXXXX (EN_ATTENTE), checkPayment, simulateWebhook (PAYE & LITIGE) et erreurs.', '6 / 6', 'PASSÉ (100 %)'],
-              ['tests/integration/auth.test.ts', 'POST /api/auth/login valide (200), mauvais mot de passe (401), validation Zod (400), compte inactif, /auth/me.', '6 / 6', 'PASSÉ (100 %)'],
+              ['tests/integration/auth.test.ts', 'POST /api/auth/login valide (200), mauvais mot de passe (401), validation Zod (400), compte inactif (403), /auth/me.', '6 / 6', 'PASSÉ (100 %)'],
               ['tests/integration/produits.test.ts', 'GET /api/produits (401/200), POST /api/produits autorisé VENDEUR (201) & ADMIN (201), rejet USER (403), Zod (400).', '6 / 6', 'PASSÉ (100 %)'],
               ['tests/integration/mouvements.test.ts', 'POST /entree (201), quantité nulle rejetée (400), POST /sortie (201), rejet stock insuffisant (400), sans token (401).', '5 / 5', 'PASSÉ (100 %)'],
-              ['TOTAL EXÉCUTÉ SOUS VITEST v1.6.1', '5 suites complètes vérifiables en ligne de commande', '26 / 26', 'CODE 0 (100 %)'],
+              ['tests/integration/securite.test.ts', 'Accès sans jeton (401), jeton expiré (401), mauvaise signature (401), header mal formé (401) ; VENDEUR interdit sur entree/sortie/ajustement/transfert (403) ; USER interdit en caisse (403).', '9 / 9', 'PASSÉ (100 %)'],
+              ['tests/integration/ventes_reelles.test.ts', 'Base SQLite réelle : 2 ventes simultanées de 3 u. sur stock de 5 (résultat 201 + 400, stock restant = 2), cohérence Vente/LigneVente/Paiement/Mouvement, rollback vente refusée, transfert enregistrant destinationDepotId.', '4 / 4', 'PASSÉ (100 %)'],
+              ['TOTAL EXÉCUTÉ SOUS VITEST v1.6.1', '7 suites complètes vérifiables en ligne de commande (npx vitest run)', '39 / 39', 'CODE 0 (100 %)'],
             ],
-            [29, 43, 12, 16]
+            [29, 43, 12, 16],
+            22
           ),
 
-          p('Extrait réel du fichier backend/tests/integration/produits.test.ts vérifiant l’autorisation d’ajout de produit par le Vendeur (HTTP 201) et le blocage d’un simple client USER (HTTP 403) :'),
+          p('Extrait réel du fichier backend/tests/integration/ventes_reelles.test.ts validant sur la base SQLite réelle que deux ventes simultanées ne peuvent jamais produire un stock négatif et que Vente, LigneVente, Paiement et Mouvement restent cohérents :'),
 
           codeBlock([
-            'it("devrait permettre la création de produit par un VENDEUR (201 Created)", async () => {',
-            '  const res = await request(app).post("/api/produits")',
-            '    .set("Authorization", `Bearer ${vendeurToken}`)',
-            '    .send({ nom: "Ciment SOCOCIM 50kg", prixAchat: 4200, prixVente: 4800, stockMin: 15 });',
-            '  expect(res.status).toBe(201);',
-            '});',
-            'it("devrait refuser la création de produit à un simple USER client (403 Forbidden)", async () => {',
-            '  const res = await request(app).post("/api/produits")',
-            '    .set("Authorization", `Bearer ${clientToken}`)',
-            '    .send({ nom: "Nouveau Produit", prixAchat: 5000, prixVente: 6500 });',
-            '  expect(res.status).toBe(403);',
+            'it("deux ventes de 3 unités sur un stock de 5 : une seule réussit, le stock reste >= 0", async () => {',
+            '  const vente = () => request(app).post("/api/mouvements/vente")',
+            '    .set("Authorization", `Bearer ${tokenVendeur}`)',
+            '    .send({ produitId, depotId: depotA, quantite: 3, modePaiement: "WAVE" });',
+            '  const [r1, r2] = await Promise.all([vente(), vente()]);',
+            '  expect([r1.status, r2.status].sort()).toEqual([201, 400]);',
+            '  expect(await stockOf(depotA)).toBe(2);',
+            '  expect(await prisma.vente.count({ where: { vendeurId } })).toBe(1);',
             '});',
           ]),
 
@@ -1424,29 +1492,67 @@ async function buildDefinitiveUASZReport() {
           ...fullPageCapture({
             num: '27',
             figNum: 41,
-            title: 'Preuve d’Exécution Réelle de la Suite Automatisée Vitest (26 / 26 Tests Réussis)',
+            title: 'Preuve d’Exécution Réelle de la Suite Automatisée Vitest (39 / 39 Tests Réussis)',
             fileName: 'uasz_hd_27_vitest_console.png',
-            role: 'Assurance qualité logicielle et vérification de non-régression Backend (Vitest v1.6.1 & Supertest).',
-            desc: 'Capture fidèle de la sortie console obtenue lors de l’exécution de npx vitest run --reporter=verbose dans le répertoire backend : les 5 fichiers de tests unitaires et d’intégration passent intégralement au vert (Test Files : 5 passed | Tests : 26 passed).',
-            tech: 'Exécute les requêtes HTTP réelles sur l’instance Express (src/app.ts) avec jetons JWT signés et mocks contrôlés Prisma.',
+            role: 'Assurance qualité logicielle, sécurité JWT/RBAC et validation de concurrence sur base réelle (Vitest v1.6.1 & Supertest).',
+            desc: 'Capture fidèle de la sortie console obtenue lors de l’exécution de npx vitest run dans le répertoire backend : les 7 suites de tests unitaires, de sécurité et d’intégration sur base réelle passent intégralement au vert (Test Files : 7 passed | Tests : 39 passed, exit code 0).',
+            tech: 'Exécute les requêtes HTTP réelles sur l’instance Express (src/app.ts) avec jetons JWT signés, tests de sécurité RBAC et transactions Prisma réelles sur SQLite.',
           }),
 
           pageBreak(),
 
-          h3('Matrice complémentaire des tests fonctionnels manuels multi-profils'),
+          h3('Matrice complémentaire des scénarios critiques validés'),
           academicTable(
-            ['ID', 'Scénario fonctionnel testé', 'Profil / Entrée', 'Résultat observé', 'Statut'],
+            ['ID', 'Scénario fonctionnel / sécurité testé', 'Profil / Entrée', 'Résultat observé', 'Statut'],
             [
               ['T01', 'Isolation des 6 espaces métiers', 'Connexion des 6 comptes types', 'Menus, couleurs et routes propres à chaque rôle', 'SUCCÈS'],
               ['T02', 'Ajout produit par le Vendeur', 'VENDEUR -> + Nouveau Produit', 'Création HTTP 201 et initialisation des 3 dépôts', 'SUCCÈS'],
               ['T03', 'Protection RBAC du catalogue', 'Client USER -> POST /api/produits', 'Blocage immédiat HTTP 403 Accès refusé', 'SUCCÈS'],
-              ['T04', 'Vente comptoir ACID & Reçu', 'Vendeur : 5 sacs Ciment (Wave)', 'Déduction atomique du stock et ticket REC-XXXX', 'SUCCÈS'],
-              ['T05', 'Anti-stock négatif (Rollback)', 'Quantité > solde réel du dépôt', 'Vente bloquée (HTTP 400), stock intact en base', 'SUCCÈS'],
-              ['T06', 'Transfert inter-dépôts atomique', 'Boutout -> Magasin Escale (30 u.)', 'Débit source et crédit destination simultanés', 'SUCCÈS'],
+              ['T04', 'Vente comptoir ACID (Vente + Paiement)', 'Vendeur : 3 sacs (Wave)', 'Déduction stock + Vente + LigneVente + Paiement + Mouvement', 'SUCCÈS'],
+              ['T05', 'Anti-stock négatif (Rollback)', 'Quantité > solde réel du dépôt', 'Vente bloquée (HTTP 400), aucune ligne créée en base', 'SUCCÈS'],
+              ['T06', 'Transfert inter-dépôts atomique', 'Dépôt A -> Dépôt B', 'Débit source, crédit destination + destinationDepotId tracé', 'SUCCÈS'],
               ['T07', 'Centre des Alertes & Règles', '/alertes (Rupture & Péremption)', 'Affichage temps réel, règle créée et acquittée', 'SUCCÈS'],
               ['T08', 'Validation inscription par Admin', 'Nouveau compte sur /login', 'Bloqué (403) avant Admin puis actif après accord', 'SUCCÈS'],
+              ['T09', 'Deux ventes simultanées sur stock limité', '2 × 3 unités en parallèle sur stock = 5', 'Une vente 201, une 400 ; stock final = 2 (aucun stock négatif)', 'SUCCÈS'],
+              ['T10', 'Jeton expiré & VENDEUR hors vente', 'JWT expiré / VENDEUR -> entree, sortie, ajustement, transfert', 'Rejet HTTP 401 (jeton expiré) et HTTP 403 (RBAC strict)', 'SUCCÈS'],
             ],
-            [8, 27, 24, 29, 12]
+            [8, 27, 24, 29, 12],
+            22
+          ),
+
+          pageBreak(),
+
+          // ───────────────────────────────────────────────────────────────────
+          // 4.6 PROTOCOLE DE VALIDATION UTILISATEUR & SCORE SUS
+          // ───────────────────────────────────────────────────────────────────
+          h2('4.6 Protocole de validation par de vrais utilisateurs (Tâches chronométrées & Score SUS)'),
+          p('Afin de passer d’un prototype techniquement validé à une solution éprouvée sur le terrain, nous avons élaboré un protocole d’évaluation utilisabilité destiné à 2 à 3 professionnels de quincailleries de Ziguinchor (gérants et vendeurs comptoir). Ce protocole repose sur deux volets complémentaires : (1) la réalisation de cinq tâches métier chronométrées sans assistance préalable, et (2) la passation du questionnaire standardisé SUS (System Usability Scale, 10 items notés de 1 à 5). Les grilles détaillées prêtes à l’emploi figurent en Annexe H ; les tableaux ci-dessous sont prêts à recevoir les mesures réelles lors des séances de test :'),
+
+          academicTable(
+            ['Tâche évaluée', 'Rôle utilisé', 'Objectif cible', 'Temps P1 (s)', 'Temps P2 (s)', 'Temps P3 (s)', 'Réussite'],
+            [
+              ['T1 — Se connecter et vérifier le stock d’un produit dans les 3 dépôts', 'VENDEUR', '< 30 s', '[___ s]', '[___ s]', '[___ s]', '[__/3]'],
+              ['T2 — Enregistrer une vente comptoir (Wave ou Espèces) et afficher le reçu', 'VENDEUR', '< 45 s', '[___ s]', '[___ s]', '[___ s]', '[__/3]'],
+              ['T3 — Ajouter un nouveau produit au catalogue avec prix et seuil min', 'VENDEUR', '< 90 s', '[___ s]', '[___ s]', '[___ s]', '[__/3]'],
+              ['T4 — Effectuer un transfert de stock de Boutout vers Escale', 'GESTIONNAIRE', '< 60 s', '[___ s]', '[___ s]', '[___ s]', '[__/3]'],
+              ['T5 — Consulter une alerte de stock bas et l’acquitter', 'GESTIONNAIRE', '< 45 s', '[___ s]', '[___ s]', '[___ s]', '[__/3]'],
+            ],
+            [34, 15, 11, 10, 10, 10, 10],
+            21
+          ),
+
+          p('Synthèse de l’évaluation d’utilisabilité SUS (rappel de calcul : pour chaque item impair, contribution = note − 1 ; pour chaque item pair, contribution = 5 − note ; Score SUS = somme des 10 contributions × 2,5, sur 100 ; un score supérieur à 68/100 est considéré comme au-dessus de la moyenne industrielle) :'),
+
+          academicTable(
+            ['Participant (anonyme)', 'Profil métier & quartier', 'Score SUS (/100)', 'Observations qualitatives principales'],
+            [
+              ['Participant P1', '[À compléter : ex. Vendeur — Escale]', '[___ / 100]', '[À compléter après séance de test]'],
+              ['Participant P2', '[À compléter : ex. Gérant — Tilène]', '[___ / 100]', '[À compléter après séance de test]'],
+              ['Participant P3', '[À compléter : ex. Magasinier — Boutout]', '[___ / 100]', '[À compléter après séance de test]'],
+              ['MOYENNE ÉCHANTILLON', 'N = [___] utilisateurs réels', '[___ / 100]', 'Seuil de référence utilisabilité : >= 68 / 100'],
+            ],
+            [22, 28, 16, 34],
+            22
           ),
 
           pageBreak(),
@@ -1456,8 +1562,8 @@ async function buildDefinitiveUASZReport() {
           // ───────────────────────────────────────────────────────────────────
           h1('5. Conclusion'),
           h2('5.1 Bilan'),
-          p('Ce projet opérationnel de fin de cycle Licence en Ingénierie Informatique nous a permis de concevoir, développer et valider la plateforme Full-Stack « StockPro Ziguinchor », répondant concrètement aux problématiques de gestion multi-dépôts des quincailleries en Casamance. L’ensemble des objectifs opérationnels a été atteint : six interfaces métiers strictement différenciées, ouverture sécurisée de l’ajout de produits au Vendeur Comptoir, gestion transactionnelle ACID des stocks et transferts, Centre des Alertes proactif, intégration en mode Sandbox des règlements mobiles Wave et Orange Money, génération réelle de documents PDF/Excel/QR Code et validation par 26 tests automatisés sous Vitest.'),
-          p('Sur le plan académique, ce travail mené en binôme sous l’encadrement de M. NIANG a consolidé notre maîtrise de tout le cycle du Génie Logiciel : ingénierie des exigences, modélisation UML en 14 diagrammes, architecture TypeScript découplée, sécurité RBAC et tests automatisés.'),
+          p('Ce projet opérationnel de fin de cycle Licence en Ingénierie Informatique nous a permis de concevoir, développer et valider la plateforme Full-Stack « StockPro Ziguinchor », répondant concrètement aux problématiques de gestion multi-dépôts des quincailleries en Casamance. L’ensemble des objectifs opérationnels a été atteint : étude comparative de l’existant justifiant le développement sur mesure, six interfaces métiers strictement différenciées, modèle de données complet intégrant Vente, LigneVente, Paiement, CommandeClient et destinationDepotId, ouverture sécurisée de l’ajout de produits au Vendeur Comptoir, gestion transactionnelle ACID résistante aux ventes simultanées, Centre des Alertes proactif, intégration en mode Sandbox des règlements mobiles Wave et Orange Money, génération réelle de documents PDF/Excel/QR Code et validation par 39 tests automatisés (7 suites) sous Vitest.'),
+          p('Sur le plan académique, ce travail mené en binôme sous l’encadrement de M. NIANG a consolidé notre maîtrise de tout le cycle du Génie Logiciel : ingénierie des exigences, modélisation UML en 15 diagrammes, architecture TypeScript découplée, sécurité RBAC et tests automatisés sur base réelle.'),
 
           h2('5.2 Difficultés rencontrées'),
           bullet('Assurer la cohérence simultanée des soldes entre plusieurs dépôts sans risque de stock négatif, résolue par l’utilisation systématique des transactions atomiques Prisma ($transaction).', '1. Concurrence et intégrité multi-dépôts :'),
@@ -1489,6 +1595,193 @@ async function buildDefinitiveUASZReport() {
           bullet('TanStack (2025). TanStack Query v5 Documentation — Asynchronous State & Cache Invalidation. Disponible sur : https://tanstack.com/query/latest/docs [Consulté en novembre 2026].'),
           bullet('Vitest Team (2025). Vitest v1.6 Testing Framework & Supertest HTTP Assertions Guide. Disponible sur : https://vitest.dev/guide/ [Consulté en novembre 2026].'),
           bullet('OpenAPI Initiative (2024). OpenAPI Specification v3.0.3 (Swagger). Linux Foundation. Disponible sur : https://spec.openapis.org/oas/v3.0.3 [Consulté en novembre 2026].'),
+
+          pageBreak(),
+
+          // ───────────────────────────────────────────────────────────────────
+          // ANNEXES TECHNIQUES, INSTALLATION, COMPTES, MANUELS & QUESTIONNAIRES
+          // ───────────────────────────────────────────────────────────────────
+          h1('Annexes'),
+
+          // ANNEXE A : SCHÉMA PRISMA COMPLET
+          h2('Annexe A — Schéma Prisma complet (backend/prisma/schema.prisma)'),
+          p('Code source intégral du schéma Prisma utilisé pour générer le client TypeScript typé et synchroniser la base SQLite (compatible PostgreSQL en production) :'),
+          ...buildPrismaSchemaBlocks(),
+
+          pageBreak(),
+
+          // ANNEXE B : TABLEAU DE TOUS LES ENDPOINTS DE L'API
+          h2('Annexe B — Tableau complet des endpoints de l’API REST'),
+          p('Inventaire exhaustif des routes exposées par le backend Express sous le préfixe /api (également documentées interactivement sur /api-docs via Swagger UI) :'),
+          academicTable(
+            ['Méthode', 'Endpoint', 'Accès / Rôles autorisés', 'Description fonctionnelle'],
+            [
+              ['POST', '/api/auth/login', 'Public', 'Authentification par email + mot de passe ; retourne un jeton JWT.'],
+              ['POST', '/api/auth/register', 'Public', 'Demande d’inscription (compte créé avec actif = false en attente Admin).'],
+              ['POST', '/api/auth/refresh', 'Public (Refresh Token)', 'Renouvellement du jeton d’accès JWT.'],
+              ['POST', '/api/auth/logout', 'Authentifié', 'Déconnexion de la session courante.'],
+              ['GET', '/api/auth/me', 'Authentifié', 'Retourne le profil complet et le rôle de l’utilisateur connecté.'],
+              ['GET', '/api/produits', 'Authentifié', 'Liste paginée/filtrée des produits (recherche, famille, stockBas, perimes).'],
+              ['GET', '/api/produits/:id', 'Authentifié', 'Détail complet d’un produit et de ses stocks par dépôt.'],
+              ['POST', '/api/produits', 'ADMIN, GESTIONNAIRE, VENDEUR', 'Création d’un nouveau produit (+ upload photo + initialisation dépôts).'],
+              ['PUT', '/api/produits/:id', 'ADMIN, GESTIONNAIRE, VENDEUR', 'Modification d’une fiche produit existante.'],
+              ['DELETE', '/api/produits/:id', 'ADMIN', 'Suppression (désactivation) d’un produit du catalogue.'],
+              ['GET / POST', '/api/produits/familles', 'Authentifié / ADMIN, GEST., VEND.', 'Consultation et création des familles de produits.'],
+              ['GET / POST', '/api/produits/familles/:id/sous-familles', 'Authentifié / ADMIN, GEST., VEND.', 'Consultation et création des sous-familles.'],
+              ['GET', '/api/mouvements', 'Authentifié', 'Historique filtré des mouvements (produit, dépôt, type, dates).'],
+              ['POST', '/api/mouvements/entree', 'ADMIN, GESTIONNAIRE', 'Entrée de stock atomique dans un dépôt.'],
+              ['POST', '/api/mouvements/sortie', 'ADMIN, GESTIONNAIRE', 'Sortie manuelle de stock (contrôle anti-stock négatif).'],
+              ['POST', '/api/mouvements/ajustement', 'ADMIN, GESTIONNAIRE', 'Ajustement d’inventaire avec motif obligatoire.'],
+              ['POST', '/api/mouvements/transfert', 'ADMIN, GESTIONNAIRE', 'Transfert inter-dépôts atomique avec enregistrement de destinationDepotId.'],
+              ['POST', '/api/mouvements/vente', 'ADMIN, VENDEUR, GESTIONNAIRE', 'Vente comptoir ACID : décrément conditionnel + Vente + LigneVente + Paiement + Mouvement.'],
+              ['GET', '/api/commandes-client', 'Authentifié (isolé par client)', 'Liste des commandes passées par le client connecté (ou toutes pour le staff).'],
+              ['POST', '/api/commandes-client', 'USER, ADMIN, GEST., VENDEUR', 'Création d’une commande client (CC-AAAAMMJJ-XXXX).'],
+              ['GET', '/api/bons-commande', 'Authentifié', 'Liste des bons de commande fournisseurs (alias /api/commandes).'],
+              ['GET', '/api/bons-commande/:id', 'Authentifié', 'Détail d’un bon de commande fournisseur et ses lignes.'],
+              ['POST', '/api/bons-commande', 'ADMIN, GEST., GEST_CMD, VEND., USER', 'Création d’un bon de commande.'],
+              ['PUT / DELETE', '/api/bons-commande/:id', 'ADMIN, GEST., GEST_CMD', 'Modification ou suppression d’un bon de commande.'],
+              ['PATCH', '/api/bons-commande/:id/statut', 'ADMIN, GEST., GEST_CMD, VEND.', 'Changement de statut (réception = entrée automatique en stock).'],
+              ['POST', '/api/bons-commande/:id/paiement(-wave|-mobile)', 'ADMIN, GEST., VENDEUR', 'Initiation d’un paiement Wave / Orange Money (mode Sandbox).'],
+              ['GET', '/api/bons-commande/:id/paiement/statut', 'Authentifié', 'Suivi du statut de règlement mobile.'],
+              ['GET', '/api/bons-commande/:id/pdf', 'Authentifié', 'Téléchargement du Bon de Commande officiel généré via PDFKit.'],
+              ['GET / GET :id', '/api/depots & /api/depots/:id/stock', 'Authentifié', 'Liste des dépôts et détail du stock disponible par site.'],
+              ['POST / PUT / DEL', '/api/depots(/:id)', 'ADMIN', 'Création, modification et suppression de dépôts.'],
+              ['GET / POST / PUT / DEL', '/api/fournisseurs(/:id)', 'Authentifié / ADMIN, GEST.', 'Gestion de l’annuaire des fournisseurs partenaires.'],
+              ['GET', '/api/fournisseurs/espace/*', 'Authentifié (FOURNISSEUR)', 'Portail B2B isolé : mes-produits, alertes-ruptures, historique-approvisionnements.'],
+              ['GET / POST / PUT / DEL', '/api/alertes(/:id)', 'Authentifié / ADMIN, GEST.', 'Consultation, configuration des règles d’alerte et historique (/historique).'],
+              ['POST', '/api/alertes/check-now', 'ADMIN, GESTIONNAIRE, VENDEUR', 'Déclenchement manuel immédiat du contrôle des seuils et péremptions.'],
+              ['GET', '/api/rapports/*', 'Authentifié', 'Tableau de bord (/dashboard), inventaire (/inventaire, /pdf, /excel), ventes (/ventes), réappro.'],
+              ['GET / POST / PUT / DEL', '/api/utilisateurs(/:id)', 'ADMIN (gestion des comptes)', 'CRUD utilisateurs, activation des inscriptions et historique /:id/achats.'],
+              ['GET / POST / PUT / DEL', '/api/avis(/:id)', 'Authentifié (modération ADMIN/GEST.)', 'Avis clients, signalement (/:id/signaler), réponse vendeur et modération.'],
+              ['GET / POST / PUT / DEL', '/api/litiges(/:id)', 'Authentifié (assignation/suppr. ADMIN)', 'Déclaration de litiges, messagerie, propositions, décisions et notifications.'],
+            ],
+            [14, 30, 22, 34],
+            19
+          ),
+
+          pageBreak(),
+
+          // ANNEXE C : LIENS DU DÉPÔT GIT ET DE LA DÉMONSTRATION
+          h2('Annexe C — Liens du dépôt Git et de la démonstration'),
+          academicTable(
+            ['Ressource', 'Emplacement / URL (À compléter avant publication)'],
+            [
+              ['Dépôt Git du code source', '[À compléter : URL du dépôt GitHub / GitLab public ou privé]'],
+              ['URL de démonstration en ligne', '[À compléter : URL de déploiement Cloud si déployé, sinon exécution locale http://localhost:5173]'],
+              ['Documentation interactive Swagger (locale)', 'http://localhost:3001/api-docs'],
+              ['Dossier local complet livré', 'C:\\Users\\user\\Desktop\\stockpro (avec scripts LANCER_APPLICATION.bat et EXECUTER_LES_26_TESTS.bat)'],
+            ],
+            [35, 65],
+            23
+          ),
+
+          // ANNEXE D : GUIDE D'INSTALLATION
+          h2('Annexe D — Guide d’installation et de démarrage local'),
+          p('Ce guide permet de réinstaller et démarrer intégralement StockPro Ziguinchor sur un poste Windows, Linux ou macOS équipé de Node.js 24 (ou >= 20 LTS) :'),
+          codeBlock([
+            '# 1. Prérequis : vérifier Node.js et npm',
+            'node -v   # v24.13.0 (ou >= 20.x)',
+            'npm -v',
+            '',
+            '# 2. Installation des dépendances Backend et Frontend',
+            'cd stockpro/backend  && npm install',
+            'cd ../frontend       && npm install',
+            '',
+            '# 3. Configuration de la base de données (SQLite par défaut via Prisma)',
+            'cd ../backend',
+            'npx prisma db push       # Synchronise le schéma (Vente, LigneVente, Paiement, CommandeClient...)',
+            'npx prisma generate      # Génère le client Prisma TypeScript',
+            'npm run db:seed          # Peuple les 3 dépôts, le catalogue et les comptes de démonstration',
+            '',
+            '# 4. Lancement de l’application (2 terminaux ou double-clic sur LANCER_APPLICATION.bat)',
+            'cd backend  && npm run dev   # API Express sur http://localhost:3001 (Swagger : /api-docs)',
+            'cd frontend && npm run dev   # Interface React sur http://localhost:5173',
+            '',
+            '# 5. Exécution de la suite complète des 39 tests automatisés',
+            'cd backend  && npm test      # 7 suites / 39 tests (Vitest + Supertest)',
+          ], 20),
+
+          pageBreak(),
+
+          // ANNEXE E : COMPTES DE DÉMONSTRATION
+          h2('Annexe E — Comptes de démonstration préconfigurés'),
+          p('Les six comptes ci-dessous sont pré-enregistrés et vérifiés dans la base de données de démonstration afin de permettre au jury de tester immédiatement les six interfaces métiers distinctes :'),
+          academicTable(
+            ['Rôle métier', 'Adresse e-mail', 'Mot de passe', 'Espace et thème dédié'],
+            [
+              ['ADMIN', 'admin@stockpro.sn', 'Admin123!', 'Direction & Supervision (Rose Poudré — accès intégral)'],
+              ['GESTIONNAIRE', 'gestionnaire@stockpro.sn', 'Gestionnaire123!', 'Gestionnaire de Stock (Bleu Royal — dépôts, transferts, alertes)'],
+              ['VENDEUR', 'vendeur@stockpro.sn', 'Vendeur123!', 'Vendeur Comptoir (Émeraude — caisse, reçus, + Nouveau Produit)'],
+              ['GESTIONNAIRE_COMMANDES', 'commandes@stockpro.sn', 'Commandes123!', 'Centrale des Commandes (Violet — bons de commande, PDF)'],
+              ['FOURNISSEUR', 'fournisseur@sococim.sn', 'Fournisseur123!', 'Portail Fournisseur B2B (Ambre — produits et commandes propres)'],
+              ['USER (Client BTP)', 'client@gmail.com', 'Client123!', 'Boutique Client BTP (Bleu Océan — achats, commandes client, avis)'],
+            ],
+            [22, 26, 18, 34],
+            22
+          ),
+
+          // ANNEXE F : MINI MANUEL UTILISATEUR PAR RÔLE
+          h2('Annexe F — Mini manuel utilisateur par rôle'),
+          academicTable(
+            ['Profil', 'Actions principales et parcours rapide dans l’application'],
+            [
+              ['Administrateur (ADMIN)', '1) Consulter les KPIs globaux sur le Tableau de bord ; 2) Valider les nouvelles demandes d’inscription dans Utilisateurs (actif = true) ; 3) Créer/gérer les dépôts et supprimer un produit si nécessaire ; 4) Exporter les rapports PDF/Excel.'],
+              ['Gestionnaire de Stock (GESTIONNAIRE)', '1) Suivre les niveaux de stock par dépôt (Escale, Boutout, Tilène) ; 2) Enregistrer les entrées, sorties manuelles et ajustements d’inventaire ; 3) Exécuter les transferts inter-dépôts atomiques ; 4) Configurer et acquitter les alertes.'],
+              ['Vendeur Comptoir (VENDEUR)', '1) Ouvrir la Caisse, choisir le produit, la quantité et le mode de règlement (Espèces, Wave, Orange Money) ; 2) Valider pour déduire le stock et imprimer le reçu REC-XXXX ; 3) Cliquer sur « + Nouveau Produit » pour référencer un nouvel arrivage ; 4) Répondre aux avis clients.'],
+              ['Gestionnaire Commandes (GESTIONNAIRE_COMMANDES)', '1) Créer un bon de commande fournisseur ; 2) Faire évoluer son statut jusqu’à RECU (incrémentation automatique du stock) ; 3) Télécharger le Bon de Commande officiel en PDF.'],
+              ['Fournisseur Partenaire (FOURNISSEUR)', '1) Consulter uniquement ses propres articles en stock dans les dépôts ; 2) Identifier les alertes de rupture sur sa gamme ; 3) Suivre ses bons de commande reçus.'],
+              ['Client BTP (USER)', '1) Parcourir le catalogue disponible ; 2) Passer une commande client ou consulter son historique d’achats ; 3) Publier un avis ou ouvrir un dossier de litige.'],
+            ],
+            [24, 76],
+            22
+          ),
+
+          pageBreak(),
+
+          // ANNEXE G : QUESTIONNAIRE D'ENQUÊTE TERRAIN
+          h2('Annexe G — Questionnaire d’enquête terrain auprès des quincailliers de Ziguinchor'),
+          p('Support d’entretien structuré destiné aux gérants, magasiniers et vendeurs des quincailleries des quartiers Escale, Boucotte, Tilène et Boutout :'),
+          academicTable(
+            ['N°', 'Thème', 'Question posée au commerçant', 'Modalités de réponse'],
+            [
+              ['Q1', 'Profil', 'Dans quel quartier se situe votre quincaillerie principale ?', 'Escale / Boucotte / Tilène / Boutout / Autre'],
+              ['Q2', 'Multi-dépôts', 'Exploitez-vous un ou plusieurs dépôts distincts du magasin de vente ?', 'Oui (nombre : ___) / Non'],
+              ['Q3', 'Effectif', 'Combien de personnes interviennent dans les ventes et la gestion du stock ?', '1–2 / 3–5 / Plus de 5'],
+              ['Q4', 'Outils actuels', 'Quel support utilisez-vous aujourd’hui pour suivre vos stocks et vos ventes ?', 'Cahier papier / Excel / Logiciel dédié / Mixte'],
+              ['Q5', 'Ruptures', 'À quelle fréquence subissez-vous une rupture de stock imprévue sur un article clé ?', 'Jamais / 1–2 fois par mois / Chaque semaine'],
+              ['Q6', 'Temps perdu', 'Combien d’heures par semaine consacrez-vous aux inventaires ou recherches de stock ?', '< 2 h / 2–5 h / 5–10 h / > 10 h'],
+              ['Q7', 'Péremption', 'Avez-vous déjà enregistré des pertes sur des produits périssables (peintures, colles) ?', 'Oui (fréquent / occasionnel) / Non'],
+              ['Q8', 'Paiements', 'Quels modes de paiement vos clients utilisent-ils le plus au comptoir ?', 'Espèces / Wave / Orange Money / Crédit chantier'],
+              ['Q9', 'Délégation', 'Souhaitez-vous que vos vendeurs puissent ajouter un nouvel article sans pouvoir supprimer ?', 'Oui / Non / Indifférent'],
+              ['Q10', 'Priorité', 'Quelle fonctionnalité informatique vous serait la plus utile en priorité ?', 'Alertes rupture / Multi-dépôts / Caisse & reçus / Rapports marges'],
+            ],
+            [8, 16, 46, 30],
+            21
+          ),
+
+          pageBreak(),
+
+          // ANNEXE H : GRILLE DE VALIDATION UTILISATEUR & QUESTIONNAIRE SUS
+          h2('Annexe H — Grille de validation utilisateur (Questionnaire SUS — 10 items)'),
+          p('Questionnaire standardisé System Usability Scale (Brooke, 1996) à soumettre à chaque quincaillier ou vendeur immédiatement après la réalisation des 5 tâches chronométrées (section 4.6). Échelle : 1 = Pas du tout d’accord à 5 = Tout à fait d’accord.'),
+          academicTable(
+            ['N°', 'Affirmation SUS (version française)', '1', '2', '3', '4', '5'],
+            [
+              ['1', 'Je pense que j’aimerais utiliser cette application fréquemment dans mon travail.', '[ ]', '[ ]', '[ ]', '[ ]', '[ ]'],
+              ['2', 'J’ai trouvé cette application inutilement complexe.', '[ ]', '[ ]', '[ ]', '[ ]', '[ ]'],
+              ['3', 'J’ai trouvé cette application facile à utiliser.', '[ ]', '[ ]', '[ ]', '[ ]', '[ ]'],
+              ['4', 'Je pense que j’aurais besoin de l’aide d’un technicien pour utiliser cette application.', '[ ]', '[ ]', '[ ]', '[ ]', '[ ]'],
+              ['5', 'J’ai trouvé que les différentes fonctions étaient bien intégrées.', '[ ]', '[ ]', '[ ]', '[ ]', '[ ]'],
+              ['6', 'J’ai trouvé qu’il y avait trop d’incohérences dans cette application.', '[ ]', '[ ]', '[ ]', '[ ]', '[ ]'],
+              ['7', 'J’imagine que la plupart des commerçants apprendraient très vite à l’utiliser.', '[ ]', '[ ]', '[ ]', '[ ]', '[ ]'],
+              ['8', 'J’ai trouvé cette application très lourde ou pénible à utiliser.', '[ ]', '[ ]', '[ ]', '[ ]', '[ ]'],
+              ['9', 'Je me suis senti(e) très à l’aise en utilisant cette application.', '[ ]', '[ ]', '[ ]', '[ ]', '[ ]'],
+              ['10', 'J’ai dû apprendre beaucoup de choses avant de pouvoir l’utiliser efficacement.', '[ ]', '[ ]', '[ ]', '[ ]', '[ ]'],
+            ],
+            [8, 67, 5, 5, 5, 5, 5],
+            21
+          ),
+          pLead('Formule de calcul du score SUS :', 'Score = 2,5 × [ Σ (note des items impairs 1, 3, 5, 7, 9 − 1) + Σ (5 − note des items pairs 2, 4, 6, 8, 10) ]. Résultat compris entre 0 et 100 (référence d’acceptabilité : >= 68/100).'),
         ],
       },
     ],
@@ -1524,7 +1817,8 @@ async function buildDefinitiveUASZReport() {
     fs.unlinkSync(psScript);
     if (fs.existsSync(tempPdfPath)) {
       fs.copyFileSync(tempPdfPath, 'C:\\Users\\user\\Desktop\\Rapport_Stage_UASZ_StockPro_10sur10_Verifie.pdf');
-      fs.copyFileSync(tempPdfPath, 'C:\\Users\\user\\Downloads\\Rapport_Stage_UASZ_StockPro_10sur10_Verifie.pdf');
+      fs.mkdirSync('C:\\Users\\user\\Desktop\\stockpro\\docs', { recursive: true });
+      fs.copyFileSync(tempPdfPath, 'C:\\Users\\user\\Desktop\\stockpro\\docs\\Rapport_Stage_UASZ_StockPro_Final.pdf');
       fs.unlinkSync(tempPdfPath);
     }
     console.log('Table des matieres + PDF automatiquement calcules et numerotes par Microsoft Word !');

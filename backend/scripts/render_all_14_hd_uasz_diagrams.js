@@ -166,7 +166,7 @@ sequenceDiagram
   },
   {
     name: 'uasz_diag_06_seq_vente_caisse.png',
-    title: 'Diagramme 06 — Séquence UML : Vente Comptoir ACID & Détection d’Alerte',
+    title: 'Diagramme 06 — Séquence UML : Vente Comptoir ACID (Vente, Paiement, Mouvement)',
     width: 1120,
     height: 790,
     fontSize: '21px',
@@ -176,27 +176,27 @@ sequenceDiagram
     actor V as Vendeur Comptoir
     participant UI as Interface Caisse
     participant API as Contrôleur Mouvements
-    participant Alert as AlerteService
     participant DB as Base Prisma ACID
 
     V->>UI: Sélectionne Article, Quantité & Mode (Wave / OM / Espèces)
-    UI->>API: POST /api/mouvements (Bearer JWT VENDEUR)
+    UI->>API: POST /api/mouvements/vente (Bearer JWT VENDEUR)
     activate API
-    API->>DB: Lire StockDepot (produitId, depotId)
-    DB-->>API: Quantité disponible (ex. 25 sacs)
-    alt Quantité demandée > Stock disponible
-        API-->>UI: HTTP 400 Bad Request (Stock insuffisant — Rollback)
+    API->>DB: Lire le produit et son prix de vente
+    Note over API,DB: Transaction Atomique prisma.$transaction (tout ou rien)
+    API->>DB: UPDATE StockDepot SET quantite = quantite - qte WHERE quantite >= qte
+    alt Aucune ligne modifiée (stock insuffisant ou vente simultanée perdante)
+        DB-->>API: 0 ligne modifiée
+        API-->>UI: HTTP 400 Bad Request (Rollback complet)
         UI-->>V: Notification visuelle : Vente refusée
-    else Stock suffisant
-        Note over API,DB: Transaction Atomique prisma.$transaction
-        API->>DB: UPDATE StockDepot SET quantite = quantite - qte
-        API->>DB: INSERT Mouvement (SORTIE, Reçu REC-XXXX)
+    else Décrément réussi
+        API->>DB: INSERT Vente + LigneVente (prix unitaire figé)
+        API->>DB: INSERT Paiement (mode, montant, statut)
+        API->>DB: INSERT Mouvement (SORTIE, lié à la vente)
         DB-->>API: Validation SQL (Commit)
-        API->>Alert: Vérifier si nouveauStock <= stockMin
-        Alert->>DB: Créer Alerte de Seuil si stockMin atteint
-        API-->>UI: HTTP 201 Created + Ticket Reçu
+        API-->>UI: HTTP 201 Created + Ticket Reçu REC-XXXX
         deactivate API
         UI-->>V: Affichage Ticket Imprimable & Stock mis à jour
+        Note over API,DB: Les alertes de seuil sont évaluées par la tâche planifiée horaire (cron) ou à la demande
     end
 `,
   },
@@ -377,7 +377,7 @@ flowchart LR
   },
   {
     name: 'uasz_diag_12_classes.png',
-    title: 'Diagramme 12 — Diagramme de Classes UML Conceptuel (11 Entités)',
+    title: 'Diagramme 12 — Diagramme de Classes UML Conceptuel : Stocks & Catalogue',
     width: 1180,
     height: 880,
     fontSize: '20px',
@@ -426,7 +426,7 @@ classDiagram
     }
     class BonCommande {
         +String id
-        +String numero
+        +String reference
         +StatutCommande statut
         +Float montantTotal
     }
@@ -453,11 +453,79 @@ classDiagram
     Depot "1" --> "*" StockDepot : stocke
     User "1" --> "*" Mouvement : saisit
     Produit "1" --> "*" Mouvement : impacte
+    Depot "0..1" --> "*" Mouvement : destination du transfert
     Fournisseur "1" --> "*" BonCommande : reçoit
     BonCommande "1" --> "1..*" LigneCommande : contient
     Produit "1" --> "*" LigneCommande : vise
     Produit "1" --> "*" Alerte : surveille
     User "1" --> "*" Litige : traite
+`,
+  },
+  {
+    name: 'uasz_diag_12b_classes_ventes.png',
+    title: 'Diagramme 12 bis — Classes UML : Ventes, Paiements & Commandes Client',
+    width: 1200,
+    height: 900,
+    fontSize: '21px',
+    code: `
+classDiagram
+    class User {
+        +String id
+        +String nom
+        +Role role
+    }
+    class Depot {
+        +String id
+        +String nom
+    }
+    class Produit {
+        +String id
+        +String nom
+        +Float prixVente
+    }
+    class Mouvement {
+        +String id
+        +String type
+        +Int quantite
+        +String venteId
+        +String destinationDepotId
+    }
+    class Vente {
+        +String id
+        +String reference
+        +Float total
+        +DateTime createdAt
+    }
+    class LigneVente {
+        +Int quantite
+        +Float prixUnitaire
+        +Float sousTotal
+    }
+    class Paiement {
+        +String mode
+        +Float montant
+        +String reference
+        +String statut
+    }
+    class CommandeClient {
+        +String reference
+        +String statut
+        +Float total
+    }
+    class LigneCommandeClient {
+        +Int quantite
+        +Float prixUnitaire
+    }
+
+    User "1" --> "*" Vente : encaisse (vendeur)
+    Depot "1" --> "*" Vente : lieu de vente
+    Vente "1" --> "1..*" LigneVente : contient
+    Produit "1" --> "*" LigneVente : vendu
+    Vente "1" --> "1" Paiement : réglée par
+    Vente "1" --> "*" Mouvement : génère SORTIE
+    User "1" --> "*" CommandeClient : passe (client)
+    CommandeClient "1" --> "1..*" LigneCommandeClient : contient
+    Produit "1" --> "*" LigneCommandeClient : demandé
 `,
   },
   {
@@ -645,6 +713,7 @@ ${d.code.trim()}
 </html>`;
 
   fs.writeFileSync(TEMP_HTML, html, 'utf8');
+  if (process.env.ONLY && !process.env.ONLY.split(',').some((n) => d.name.includes(n))) continue;
   const outPath = path.join(CAPTURES_DIR, d.name);
   if (fs.existsSync(outPath)) fs.unlinkSync(outPath);
 
